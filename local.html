@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roomiva Local - Smart Roommate Matching</title>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+
+<script src="firebase.js"></script>
+<script src="app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    /* The Medium Aesthetic Background: Creamy ivory base with light green and light blue gradient glowing orbs */
+    background-color: #F4F1EA; 
+    background-image: 
+        radial-gradient(circle at 15% 30%, rgba(143, 188, 143, 0.35) 0%, transparent 45%),
+        radial-gradient(circle at 85% 70%, rgba(157, 190, 198, 0.4) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(244, 241, 234, 0.5) 0%, transparent 100%);
+    background-attachment: fixed;
+    color: #2A4032; /* Deep slate green for text readability */
+    overflow-x: hidden;
+}
+
+/* NAVBAR - Glassy */
+header {
+    position: fixed;
+    width: 100%;
+    top: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 60px;
+    background: rgba(244, 241, 234, 0.4); /* Frosted Glass */
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+    z-index: 1000;
+    box-shadow: 0 4px 15px rgba(42, 64, 50, 0.05);
+}
+
+.logo {
+    font-size: 26px;
+    font-weight: 700;
+    color: #1E3829; /* Darkest Green */
+}
+
+.logo span {
+    color: #558B6E; /* Medium Light Green */
+}
+
+nav a {
+    color: #2A4032;
+    text-decoration: none;
+    margin-left: 25px;
+    font-weight: 500;
+    position: relative;
+    padding-bottom: 4px;
+    transition: 0.3s;
+}
+
+nav a:not(.btn):hover {
+    color: #1E3829;
+}
+
+nav a:not(.btn)::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 0%;
+    height: 2px;
+    background: linear-gradient(90deg, #558B6E, #1E3829);
+    transition: 0.3s ease;
+    border-radius: 2px;
+}
+
+nav a:not(.btn):hover::after {
+    width: 100%;
+}
+
+/* HERO */
+.hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 140px 20px 60px 20px;
+}
+
+.hero h1 {
+    font-size: 50px;
+    margin-bottom: 20px;
+    background: linear-gradient(90deg, #1E3829, #4A7A60, #1E3829);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-size: 200% auto;
+    animation: gradientShift 5s ease infinite;
+}
+
+@keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.hero p {
+    max-width: 680px;
+    font-size: 18px;
+    opacity: 0.85;
+    margin-bottom: 25px;
+    line-height: 1.6;
+}
+
+/* BUTTON */
+.btn {
+    padding: 14px 36px;
+    border-radius: 50px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    background: linear-gradient(135deg, #558B6E, #2A4032);
+    color: #F4F1EA;
+    transition: 0.4s;
+    box-shadow: 0 8px 20px rgba(42, 64, 50, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.btn:hover {
+    transform: translateY(-4px) scale(1.03);
+    box-shadow: 0 12px 25px rgba(42, 64, 50, 0.35);
+    background: linear-gradient(135deg, #619D7D, #1E3829);
+}
+
+/* --- GLASSY CARD UTILITY CLASS --- */
+.glass-card {
+    background: rgba(255, 255, 255, 0.35);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow: 0 8px 32px rgba(42, 64, 50, 0.08);
+    transition: 0.4s;
+}
+
+.glass-card:hover {
+    background: rgba(255, 255, 255, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 12px 40px rgba(42, 64, 50, 0.12);
+}
+
+/* FEATURES */
+.features {
+    padding: 80px 40px;
+    text-align: center;
+}
+
+.section-title {
+    font-size: 36px;
+    margin-bottom: 50px;
+    color: #1E3829;
+    font-weight: 700;
+}
+
+.feature-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 30px;
+    max-width: 1200px;
+    margin: auto;
+}
+
+.feature-box {
+    padding: 35px 25px;
+    border-radius: 20px;
+    text-align: center;
+    width: calc(33.333% - 30px);
+    min-width: 280px;
+}
+
+.feature-box:hover {
+    transform: translateY(-10px);
+}
+
+.feature-box h3 {
+    margin-bottom: 12px;
+    color: #355C47;
+}
+
+/* STEPS */
+.steps {
+    padding: 80px 20px;
+    text-align: center;
+}
+
+.step-box {
+    margin: 15px auto;
+    padding: 20px;
+    width: 60%;
+    border-radius: 16px;
+    font-weight: 500;
+    font-size: 17px;
+    color: #1E3829;
+}
+
+.step-box:hover {
+    transform: translateX(8px);
+}
+
+/* STATS */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 30px;
+    padding: 80px 20px;
+    text-align: center;
+    max-width: 1100px;
+    margin: auto;
+}
+
+.stats div:nth-child(5),
+.stats div:nth-child(6) {
+    grid-column: span 2;
+    justify-self: center;
+    width: 60%;
+}
+
+.stats div {
+    padding: 25px 35px;
+    border-radius: 18px;
+}
+
+.stats div:hover {
+    transform: translateY(-5px) scale(1.03);
+}
+
+.stats h2 {
+    font-size: 40px;
+    color: #4A7A60;
+    margin-bottom: 5px;
+}
+
+.stats p {
+    font-size: 15px;
+    opacity: 0.85;
+    font-weight: 500;
+}
+
+/* EXPERIENCE */
+.experience {
+    padding: 80px 20px;
+    text-align: center;
+}
+
+.exp-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+    max-width: 1100px;
+    margin: auto;
+}
+
+.exp-box {
+    padding: 30px 25px;
+    border-radius: 20px;
+    text-align: center;
+}
+
+.exp-box:hover {
+    transform: translateY(-8px);
+}
+
+.exp-box p {
+    font-size: 15px;
+    opacity: 0.9;
+    margin-bottom: 15px;
+    font-style: italic;
+    line-height: 1.6;
+}
+
+.exp-box h4 {
+    color: #355C47;
+    font-weight: 600;
+}
+
+/* FAQ */
+.faq {
+    padding: 90px 20px;
+    text-align: center;
+}
+
+.faq-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+    max-width: 1100px;
+    margin: auto;
+}
+
+.faq-card {
+    perspective: 1000px;
+    height: 190px;
+}
+
+.faq-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+    transform-style: preserve-3d;
+    cursor: pointer;
+}
+
+.faq-card:hover .faq-inner,
+.faq-card.flip .faq-inner {
+    transform: rotateY(180deg);
+}
+
+.faq-front, .faq-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    backface-visibility: hidden;
+}
+
+.faq-front h3 {
+    font-size: 17px;
+    color: #1E3829;
+    text-align: center;
+}
+
+.faq-back {
+    transform: rotateY(180deg);
+    font-size: 14px;
+    line-height: 1.5;
+    color: #2A4032;
+}
+
+/* FOOTER */
+footer {
+    text-align: center;
+    padding: 25px;
+    background: rgba(30, 56, 41, 0.9); /* Dark green glass */
+    backdrop-filter: blur(10px);
+    font-size: 14px;
+    margin-top: 60px;
+    color: #E6EFE9; /* Pale green-white text */
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* MOBILE RESPONSIVENESS */
+@media(max-width:900px) {
+    .faq-grid, .exp-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .feature-box {
+        width: calc(50% - 30px);
+    }
+}
+
+@media(max-width:768px) {
+    .exp-container, .faq-grid {
+        grid-template-columns: 1fr;
+    }
+    .feature-box {
+        width: 100%;
+    }
+    .stats {
+        grid-template-columns: 1fr 1fr;
+    }
+    .stats div:nth-child(5),
+    .stats div:nth-child(6) {
+        width: 100%;
+    }
+    header {
+        padding: 15px 20px;
+    }
+    .hero h1 {
+        font-size: 38px;
+    }
+    .step-box {
+        width: 90%;
+    }
+    nav {
+        display: none; 
+    }
+}
+
+@media(max-width:600px) {
+    .stats {
+        grid-template-columns: 1fr;
+    }
+    .stats div:nth-child(5),
+    .stats div:nth-child(6) {
+        grid-column: 1;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">Roomiva <span>Local</span></div>
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How Roomiva Local Works</a>
+        <a href="#faq">FAQs</a>
+    </nav>
+</header>
+
+<section class="hero" id="home">
+    <h1>Find Your Perfect Roommate Match</h1>
+
+    <p>
+        Roomiva Local connects students and professionals with compatible roommates using smart
+        matching based on lifestyle, habits, personality, and budget — making shared living
+        simple and stress-free.
+    </p>
+
+    <p>
+        Instead of random room allocation, Roomiva Local analyzes compatibility factors like
+        language, sleep schedule, cleanliness preference, accommodation type, and rent range
+        to ensure harmonious co-living experiences.
+    </p>
+
+    <p>
+        Our platform reduces conflicts, improves communication, and helps users
+        make confident living decisions backed by compatibility insights.
+    </p>
+
+    <p style="margin-top:20px; font-style:italic; color:#4A7A60; font-weight:500;">
+        "Friendship is born at that moment when one person says to another,
+        'What! You too? I thought I was the only one.'"
+        <br>– C.S. Lewis
+    </p>
+
+    <a href="login.html" class="btn" style="margin-top:30px;">Get Started</a>
+</section>
+
+<section class="features" id="features">
+    <h2 class="section-title">Main Features</h2>
+
+    <div class="feature-container">
+        <div class="feature-box glass-card">
+            <h3>Behavior Matching</h3>
+            <p>Smart scoring system calculates compatibility percentage based on lifestyle and personality similarities.</p>
+        </div>
+
+        <div class="feature-box glass-card">
+            <h3>Budget Compatibility</h3>
+            <p>Match with roommates who share similar rent expectations and accommodation preferences.</p>
+        </div>
+
+        <div class="feature-box glass-card">
+            <h3>Secure Auth</h3>
+            <p>Firebase-powered secure login ensures verified users and protected personal data.</p>
+        </div>
+
+        <div class="feature-box glass-card">
+            <h3>Smart Compare Tool</h3>
+            <p>View similarities and differences instantly with a detailed compatibility comparison system.</p>
+        </div>
+
+        <div class="feature-box glass-card">
+            <h3>Lifestyle Filters</h3>
+            <p>Filter roommates based on sleep cycle, cleanliness habits, noise tolerance, and personality traits.</p>
+        </div>
+
+        <div class="feature-box glass-card">
+            <h3>Saved Profiles</h3>
+            <p>Bookmark and shortlist potential roommates to review later and compare compatibility.</p>
+        </div>
+    </div>
+</section>
+
+<section class="steps" id="how-it-works">
+    <h2 class="section-title">How Roomiva Local Works</h2>
+    <div class="step-box glass-card">1. Create Profile & Fill Questionnaire</div>
+    <div class="step-box glass-card">2. Smart Matching Finds Compatible Roommates</div>
+    <div class="step-box glass-card">3. Compare Compatibility Score</div>
+    <div class="step-box glass-card">4. Connect & Start Living Comfortably</div>
+</section>
+
+<section class="stats">
+    <div class="glass-card">
+        <h2>100+</h2>
+        <p>Profiles Created</p>
+    </div>
+    <div class="glass-card">
+        <h2>85%</h2>
+        <p>Average Match Score</p>
+    </div>
+    <div class="glass-card">
+        <h2>50+</h2>
+        <p>Successful Matches</p>
+    </div>
+    <div class="glass-card">
+        <h2>300+</h2>
+        <p>App Downloads</p>
+    </div>
+    <div class="glass-card">
+        <h2>92%</h2>
+        <p>User Satisfaction Rate</p>
+    </div>
+    <div class="glass-card">
+        <h2>4.8 ★</h2>
+        <p>Average User Rating</p>
+    </div>
+</section>
+
+<section class="experience">
+    <h2 class="section-title">User Experiences</h2>
+    <div class="exp-container">
+        <div class="exp-box glass-card">
+            <p>"Roomiva Local helped me find a roommate with the same study routine and lifestyle. Living together has been smooth and stress-free."</p>
+            <h4>— Rahul, Engineering Student</h4>
+        </div>
+        <div class="exp-box glass-card">
+            <p>"The compatibility score is surprisingly accurate. It matched me with someone who shares my cleanliness and sleep habits."</p>
+            <h4>— Aditi, Medical Student</h4>
+        </div>
+        <div class="exp-box glass-card">
+            <p>"Instead of random roommates, I could compare profiles and choose wisely. The platform is simple and very helpful."</p>
+            <h4>— Arjun, IT Professional</h4>
+        </div>
+    </div>
+</section>
+
+<section class="faq" id="faq">
+    <h2 class="section-title">Frequently Asked Questions</h2>
+    <div class="faq-grid">
+        <div class="faq-card">
+            <div class="faq-inner">
+                <div class="faq-front glass-card">
+                    <h3>How does Roomiva Local match compatible roommates?</h3>
+                </div>
+                <div class="faq-back glass-card">
+                    <p>Roomiva Local compares personality, language, lifestyle habits, accommodation type, and budget to compute a compatibility score.</p>
+                </div>
+            </div>
+        </div>
+        <div class="faq-card">
+            <div class="faq-inner">
+                <div class="faq-front glass-card">
+                    <h3>Is my personal data safe on Roomiva Local?</h3>
+                </div>
+                <div class="faq-back glass-card">
+                    <p>Yes. Secure Firebase authentication and protected database rules keep your information private and safe.</p>
+                </div>
+            </div>
+        </div>
+        <div class="faq-card">
+            <div class="faq-inner">
+                <div class="faq-front glass-card">
+                    <h3>Can I update my profile later?</h3>
+                </div>
+                <div class="faq-back glass-card">
+                    <p>Yes. You can edit your preferences and details anytime to improve matching accuracy.</p>
+                </div>
+            </div>
+        </div>
+        <div class="faq-card">
+            <div class="faq-inner">
+                <div class="faq-front glass-card">
+                    <h3>How accurate is the compatibility score?</h3>
+                </div>
+                <div class="faq-back glass-card">
+                    <p>The score reflects similarity in lifestyle and living preferences. Higher similarity gives higher compatibility.</p>
+                </div>
+            </div>
+        </div>
+        <div class="faq-card">
+            <div class="faq-inner">
+                <div class="faq-front glass-card">
+                    <h3>Is Roomiva Local free to use?</h3>
+                </div>
+                <div class="faq-back glass-card">
+                    <p>Yes. Roomiva Local is free for students and individuals searching for compatible roommates.</p>
+                </div>
+            </div>
+        </div>
+        <div class="faq-card">
+            <div class="faq-inner">
+                <div class="faq-front glass-card">
+                    <h3>Can I use Roomiva Local if I already have a room?</h3>
+                </div>
+                <div class="faq-back glass-card">
+                    <p>Absolutely! You can list your available room and find compatible roommates who are actively looking for accommodation.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer>
+    © 2026 Roomiva Local • Smart Roommate Matching Platform
+</footer>
+
+<script>
+    document.querySelectorAll('nav a').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+            const targetId = this.getAttribute('href');
+            
+            // Only apply to links that start with '#'
+            if (targetId.startsWith('#')) {
+                e.preventDefault(); // Stop the instant snapping behavior
+                
+                const targetElement = document.querySelector(targetId);
+                
+                if (targetElement) {
+                    // Height of the glassy header so it doesn't cover the title
+                    const headerOffset = 80; 
+                    const elementPosition = targetElement.getBoundingClientRect().top;
+                    const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+  
+                    // Force smooth scrolling via JavaScript calculation
+                    window.scrollTo({
+                        top: offsetPosition,
+                        behavior: "smooth"
+                    });
+                }
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

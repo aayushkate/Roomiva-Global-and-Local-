@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduMate - My Profile</title>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+<script src="firebase.js"></script>
+<script src="app.js"></script>
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+body { background-color: #F4F1EA; color: #2A4032; padding: 60px 20px; min-height: 100vh; }
+.container { max-width: 900px; margin: auto; background: rgba(255, 255, 255, 0.4); border-radius: 24px; padding: 40px; backdrop-filter: blur(16px); box-shadow: 0 10px 40px rgba(42, 64, 50, 0.1); }
+h2 { text-align: center; color: #1E3829; margin-bottom: 25px; }
+input { width: 100%; padding: 14px; margin: 8px 0; border-radius: 10px; border: 1px solid rgba(85, 139, 110, 0.3); background: rgba(255, 255, 255, 0.65); outline: none; }
+.btn { margin-top: 20px; padding: 14px; border: none; border-radius: 50px; background: linear-gradient(135deg, #558B6E, #2A4032); color: #F4F1EA; font-size: 16px; font-weight: 600; cursor: pointer; width: 100%; }
+.btn:disabled { background: #888; cursor: not-allowed; box-shadow: none; }
+.edit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+#profileView p { font-size: 16px; margin-bottom: 10px; padding: 10px 15px; background: rgba(255, 255, 255, 0.4); border-radius: 10px; }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>My Profile</h2>
+<div style="text-align:center;margin-bottom:25px;">
+
+<img id="profilePhoto" 
+     src="https://via.placeholder.com/120" 
+     style="width:130px; height:130px; border-radius:50%; object-fit:cover; border:3px solid #558B6E; box-shadow: 0 5px 15px rgba(42,64,50,0.15);">
+
+<br><br>
+<input type="file" id="photoInput" accept="image/*" style="background: transparent; border: none; box-shadow: none; width: auto; color: #355C47;">
+
+</div>
+
+<div style="margin-bottom:25px;">
+<div style="font-size:14px; margin-bottom:8px; font-weight:500; color:#355C47;">Profile Completion</div>
+<div style="background: rgba(255, 255, 255, 0.5); border: 1px solid rgba(85, 139, 110, 0.3); border-radius:20px; height:12px; overflow:hidden;">
+<div id="progressBar" style="height:12px; width:0%; background: linear-gradient(90deg, #558B6E, #2A4032); border-radius:20px;"></div>
+</div>
+</div>
+<div style="position:absolute; top:20px; right:25px; z-index: 100;">
+<button class="btn" style="padding: 10px 20px; width: auto; background: rgba(255, 255, 255, 0.6); color: #1E3829; border: 1px solid #558B6E; box-shadow: none;" onclick="logout()">Logout</button>
+</div>
+
+<div id="profileView"></div>
+<h3>Edit My Details</h3>
+
+<div class="edit-grid">
+<input id="name" placeholder="Full Name">
+<input id="college" placeholder="College / Work">
+<input id="course" placeholder="Course">
+<input id="hometown" placeholder="Hometown">
+<input id="language" placeholder="Mother Tongue">
+<input id="accommodation" placeholder="Accommodation Type">
+<input id="budget" type="number" placeholder="Budget / Rent Share">
+<input id="personality" placeholder="Personality">
+<input id="cleanliness" placeholder="Cleanliness">
+<input id="sleep" placeholder="Sleep Schedule">
+<input id="noise" placeholder="Noise Tolerance">
+<input id="roommates" type="number" placeholder="Current Roommates">
+<input id="searchRoommate" placeholder="Searching Roommate (Yes/No)">
+<input id="phone" placeholder="Phone Number">
+</div>
+
+<button id="saveBtn" class="btn" onclick="updateProfile()">Save Changes</button>
+
+<script>
+// Variable to hold the converted image text
+let base64ImageToSave = null;
+
+// 1. Convert Image to Text (Base64) when selected
+document.getElementById('photoInput').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(event) {
+    const img = new Image();
+    img.onload = function() {
+      // Create a canvas to shrink the image. Firestore has limits, so we make it 250x250 max.
+      const canvas = document.createElement('canvas');
+      const MAX_SIZE = 250;
+      let width = img.width;
+      let height = img.height;
+
+      if (width > height && width > MAX_SIZE) {
+        height *= MAX_SIZE / width;
+        width = MAX_SIZE;
+      } else if (height > MAX_SIZE) {
+        width *= MAX_SIZE / height;
+        height = MAX_SIZE;
+      }
+
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, width, height);
+
+      // Convert the shrunken image to a Base64 text string (jpeg format, 70% quality)
+      base64ImageToSave = canvas.toDataURL('image/jpeg', 0.7);
+
+      // Show the preview immediately
+      document.getElementById('profilePhoto').src = base64ImageToSave;
+    }
+    img.src = event.target.result;
+  }
+  reader.readAsDataURL(file);
+});
+
+// 2. Load User Data
+auth.onAuthStateChanged(user => {
+  if (!user) {
+    window.location = "login.html";
+    return;
+  }
+
+  db.collection("users").doc(user.uid).get().then(doc => {
+    if (doc.exists) {
+      const d = doc.data();
+
+      // Load Photo (It reads the text string and turns it back to an image)
+      if (d.photoURL && d.photoURL !== "") {
+        document.getElementById("profilePhoto").src = d.photoURL;
+      }
+
+      // Show profile info
+      document.getElementById("profileView").innerHTML = `
+        <p><b>Name:</b> ${d.name||"-"}</p>
+        <p><b>College:</b> ${d.college||"-"}</p>
+        <p><b>Course:</b> ${d.course||"-"}</p>
+        <p><b>Language:</b> ${d.motherTongue||"-"}</p>
+        <p><b>Accommodation:</b> ${d.accommodation||"-"}</p>
+        <p><b>Budget:</b> ₹${d.budget||"-"}</p>
+        <p><b>Roommates:</b> ${d.roommates||"-"}</p>
+        <p><b>Searching:</b> ${d.searchRoommate||"-"}</p>
+      `;
+
+      // Fill edit form fields
+      document.getElementById("name").value = d.name || "";
+      document.getElementById("college").value = d.college || "";
+      document.getElementById("course").value = d.course || "";
+      document.getElementById("hometown").value = d.hometown || "";
+      document.getElementById("language").value = d.motherTongue || "";
+      document.getElementById("accommodation").value = d.accommodation || "";
+      document.getElementById("budget").value = d.budget || "";
+      document.getElementById("personality").value = d.personality || "";
+      document.getElementById("cleanliness").value = d.cleanliness || "";
+      document.getElementById("sleep").value = d.sleep || "";
+      document.getElementById("noise").value = d.noise || "";
+      document.getElementById("roommates").value = d.roommates || "";
+      document.getElementById("searchRoommate").value = d.searchRoommate || "";
+      document.getElementById("phone").value = d.phone || "";
+    }
+  });
+});
+
+// 3. Save EVERYTHING straight to Firestore
+function updateProfile() {
+  const user = auth.currentUser;
+  if (!user) return;
+
+  const saveBtn = document.getElementById('saveBtn');
+  saveBtn.disabled = true;
+  saveBtn.innerText = "Saving Profile... Please wait";
+
+  let profileData = {
+    name: document.getElementById("name").value,
+    college: document.getElementById("college").value,
+    course: document.getElementById("course").value,
+    hometown: document.getElementById("hometown").value,
+    motherTongue: document.getElementById("language").value,
+    accommodation: document.getElementById("accommodation").value,
+    budget: document.getElementById("budget").value,
+    personality: document.getElementById("personality").value,
+    cleanliness: document.getElementById("cleanliness").value,
+    sleep: document.getElementById("sleep").value,
+    noise: document.getElementById("noise").value,
+    roommates: document.getElementById("roommates").value,
+    searchRoommate: document.getElementById("searchRoommate").value,
+    phone: document.getElementById("phone").value
+  };
+
+  // If a new image was selected, add the text string to the database payload
+  if (base64ImageToSave !== null) {
+    profileData.photoURL = base64ImageToSave;
+  }
+
+  // Save directly to the text database - NO STORAGE NEEDED
+  db.collection("users").doc(user.uid).set(profileData, { merge: true })
+    .then(() => {
+      alert("Profile and Photo Updated Successfully!");
+      location.reload(); 
+    })
+    .catch(e => {
+      alert("Error saving profile: " + e.message);
+      saveBtn.disabled = false;
+      saveBtn.innerText = "Save Changes";
+    });
+}
+</script>
+</div>
+</body>
+</html>

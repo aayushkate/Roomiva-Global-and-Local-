@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>GlobeNest - Global Connections Questionnaire</title>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+
+<script src="firebase-global.js"></script>
+<script src="app-global.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+/* BACKGROUND - Global Blue Aesthetic */
+body {
+    background-color: #F0F4F8; 
+    background-image: 
+        radial-gradient(circle at 15% 30%, rgba(96, 165, 250, 0.3) 0%, transparent 45%),
+        radial-gradient(circle at 85% 70%, rgba(30, 64, 175, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(240, 244, 248, 0.5) 0%, transparent 100%);
+    background-attachment: fixed;
+    padding: 60px 20px;
+    color: #1E293B;
+    min-height: 100vh;
+}
+
+/* CONTAINER (Glassy) */
+.container {
+    max-width: 860px;
+    margin: auto;
+    background: rgba(255, 255, 255, 0.45);
+    padding: 50px;
+    border-radius: 24px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow: 0 10px 40px rgba(30, 58, 138, 0.08);
+}
+
+/* HEADINGS */
+h1 {
+    text-align: center;
+    margin-bottom: 10px;
+    color: #0F172A;
+    font-size: 36px;
+    font-weight: 700;
+}
+
+h1 span {
+    color: #2563EB;
+}
+
+.subtitle {
+    text-align: center;
+    color: #475569;
+    margin-bottom: 40px;
+    font-size: 15px;
+}
+
+.section {
+    margin-bottom: 30px;
+    background: rgba(255, 255, 255, 0.4);
+    padding: 30px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow: 0 4px 15px rgba(30, 58, 138, 0.03);
+}
+
+.section h2 {
+    margin-bottom: 20px;
+    color: #1E3A8A;
+    font-size: 20px;
+    border-bottom: 2px solid rgba(59, 130, 246, 0.2);
+    padding-bottom: 10px;
+}
+
+/* GRID LAYOUT FOR INPUTS */
+.input-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+/* INPUTS */
+input, select, textarea {
+    width: 100%;
+    padding: 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    background: rgba(255, 255, 255, 0.65);
+    color: #0F172A;
+    font-size: 14px;
+    outline: none;
+    transition: 0.3s;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+input::placeholder, textarea::placeholder {
+    color: #3B82F6;
+    opacity: 0.8;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: #2563EB;
+    box-shadow: 0 0 12px rgba(59, 130, 246, 0.25);
+    background: rgba(255, 255, 255, 0.95);
+}
+
+select {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%233B82F6%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+    background-repeat: no-repeat;
+    background-position: right 15px top 50%;
+    background-size: 12px auto;
+}
+
+/* CUSTOM CHECKBOX CHIPS FOR INTERESTS */
+.interests-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.interest-chip {
+    position: relative;
+}
+
+.interest-chip input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.interest-chip label {
+    display: inline-block;
+    padding: 10px 20px;
+    background: rgba(255, 255, 255, 0.6);
+    border: 1px solid rgba(59, 130, 246, 0.4);
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #1E3A8A;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.interest-chip input:checked + label {
+    background: #2563EB;
+    color: white;
+    border-color: #2563EB;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+}
+
+.interest-chip label:hover {
+    background: rgba(255, 255, 255, 0.9);
+    border-color: #2563EB;
+}
+
+/* BUTTON */
+button {
+    width: 100%;
+    margin-top: 20px;
+    padding: 16px;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(135deg, #3B82F6, #1E3A8A);
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.4s;
+    box-shadow: 0 8px 20px rgba(30, 58, 138, 0.25);
+}
+
+button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 25px rgba(30, 58, 138, 0.35);
+    background: linear-gradient(135deg, #2563EB, #172554);
+}
+
+/* NOTE */
+.note {
+    font-size: 13px;
+    color: #3B82F6;
+    margin-top: 15px;
+    text-align: center;
+    font-weight: 500;
+}
+
+/* ERROR MESSAGE */
+#error-message {
+    color: #EF4444;
+    text-align: center;
+    margin-top: 15px;
+    font-size: 14px;
+    font-weight: 500;
+    display: none;
+}
+
+/* MOBILE */
+@media(max-width:768px) {
+    body { padding: 20px 10px; }
+    .container { padding: 30px 20px; }
+    .input-grid { grid-template-columns: 1fr; }
+    h1 { font-size: 28px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Globe<span>Nest</span></h1>
+    <p class="subtitle">Connect with like-minded people globally. Find friends, networking opportunities, and travel buddies.</p>
+
+    <div class="section">
+        <h2>1. Basic Identity</h2>
+        <div class="input-grid">
+            <input id="fullName" class="full-width" type="text" placeholder="Full Name * (Required)" required>
+            <input id="age" type="number" placeholder="Age *" required>
+            <select id="gender">
+                <option value="">Gender (Optional)</option>
+                <option>Male</option>
+                <option>Female</option>
+                <option>Non-binary</option>
+                <option>Prefer not to say</option>
+            </select>
+            <input id="currentCountry" type="text" placeholder="Current Country *" required>
+            <input id="currentCity" type="text" placeholder="Current City *" required>
+            <select id="occupation" class="full-width" required>
+                <option value="">Occupation *</option>
+                <option>Student</option>
+                <option>Working Professional</option>
+                <option>Freelancer / Digital Nomad</option>
+                <option>Other</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>2. Relocation Context</h2>
+        <div class="input-grid">
+            <input id="destCountry" type="text" placeholder="Destination Country *" required>
+            <input id="destCity" type="text" placeholder="Destination City *" required>
+            <select id="purpose" class="full-width" required>
+                <option value="">Purpose of Moving *</option>
+                <option>Study / University</option>
+                <option>Job / Career</option>
+                <option>Internship</option>
+                <option>Travel / Exploration</option>
+                <option>Other</option>
+            </select>
+            <input id="moveDate" type="text" placeholder="Move-in Date (e.g., Aug 2026) *" onfocus="(this.type='date')" required>
+            <select id="duration" required>
+                <option value="">Duration of Stay *</option>
+                <option>Short-term (< 6 months)</option>
+                <option>Long-term (6+ months)</option>
+            </select>
+            <select id="firstTime" class="full-width" required>
+                <option value="">First time moving abroad? *</option>
+                <option>Yes</option>
+                <option>No, I'm an experienced expat</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>3. Personality & Lifestyle</h2>
+        <div class="input-grid">
+            <select id="personality" required>
+                <option value="">Personality Type *</option>
+                <option>Introvert</option>
+                <option>Extrovert</option>
+                <option>Ambivert</option>
+            </select>
+            <select id="cleanliness" required>
+                <option value="">Cleanliness Level *</option>
+                <option>Very Clean & Organized</option>
+                <option>Moderate</option>
+                <option>Chill / Relaxed</option>
+            </select>
+            <select id="sleep">
+                <option value="">Sleep Schedule</option>
+                <option>Early Sleeper</option>
+                <option>Night Owl</option>
+            </select>
+            <select id="socialStyle">
+                <option value="">Social Style</option>
+                <option>Very Social (Love hosting/going out)</option>
+                <option>Balanced</option>
+                <option>Prefer quiet & alone time</option>
+            </select>
+            <select id="workStyle">
+                <option value="">Work/Study Style</option>
+                <option>Fully Remote</option>
+                <option>Office / On-campus</option>
+                <option>Hybrid</option>
+            </select>
+            <select id="weekend">
+                <option value="">Weekend Preference</option>
+                <option>Going out & Exploring</option>
+                <option>Staying in & Relaxing</option>
+                <option>A mix of both</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>4. Cultural & Habits</h2>
+        <div class="input-grid">
+            <input id="languages" class="full-width" type="text" placeholder="Languages Spoken (e.g., English, Spanish) *" required>
+            <select id="openCulture" class="full-width">
+                <option value="">Comfortable connecting with people from different cultures?</option>
+                <option>Yes, absolutely!</option>
+                <option>Prefer similar cultures initially</option>
+            </select>
+            <select id="food">
+                <option value="">Food Preference</option>
+                <option>Flexible / Anything</option>
+                <option>Vegetarian</option>
+                <option>Vegan</option>
+                <option>Non-vegetarian</option>
+            </select>
+            <select id="alcohol">
+                <option value="">Alcohol Preference</option>
+                <option>Yes</option>
+                <option>Occasionally</option>
+                <option>No</option>
+            </select>
+            <select id="smoking">
+                <option value="">Smoking Preference</option>
+                <option>Yes</option>
+                <option>Occasionally</option>
+                <option>No</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>5. Interests & Vibe Matching</h2>
+        <p style="font-size: 14px; margin-bottom: 10px; color: #1E3A8A;">Select your interests:</p>
+        <div class="interests-grid" id="interestsContainer">
+            </div>
+
+        <select id="lookingFor" class="full-width" style="margin-top: 20px;" required>
+            <option value="">What are you looking for? *</option>
+            <option>Friends / Social Circle</option>
+            <option>Professional Networking</option>
+            <option>Study Partners</option>
+            <option>Travel Buddies</option>
+            <option>Casual Connections</option>
+        </select>
+
+        <textarea id="bio" class="full-width" placeholder="Write a short 2-3 line bio about yourself..."></textarea>
+    </div>
+
+    <div class="section">
+        <h2>6. Connection Preferences</h2>
+        <div class="input-grid">
+            <select id="connectVia" required>
+                <option value="">Preferred way to connect *</option>
+                <option>In-App Chat</option>
+                <option>WhatsApp</option>
+                <option>Call</option>
+            </select>
+            <input id="phone" type="tel" placeholder="Phone Number (e.g. +1...) *" required>
+            <select id="meetIRL" class="full-width" required>
+                <option value="">Open to meeting in real life? *</option>
+                <option>Yes, definitely</option>
+                <option>Maybe, after chatting for a bit</option>
+                <option>No, just looking for online connections right now</option>
+            </select>
+        </div>
+    </div>
+
+    <button onclick="saveForm()">Submit & Find Connections</button>
+    <div id="error-message">Please fill in all required fields (*) before submitting.</div>
+    <div class="note">* Fields marked are compulsory for better matchmaking.</div>
+
+</div>
+
+<script>
+    // Generate Interest Chips
+    const interests = ["Travel", "Gym & Fitness", "Coding", "Music", "Movies & TV", "Sports", "Reading", "Gaming", "Networking", "Startups", "Photography", "Foodie", "Art"];
+    const interestsContainer = document.getElementById("interestsContainer");
+    
+    interests.forEach((interest, index) => {
+        const div = document.createElement("div");
+        div.className = "interest-chip";
+        div.innerHTML = `
+            <input type="checkbox" id="int_${index}" value="${interest}">
+            <label for="int_${index}">${interest}</label>
+        `;
+        interestsContainer.appendChild(div);
+    });
+
+    // Save Form Logic
+    function saveForm() {
+        // Basic Validation
+        const requiredIds = ['fullName', 'age', 'currentCountry', 'currentCity', 'occupation', 'destCountry', 'destCity', 'purpose', 'moveDate', 'duration', 'firstTime', 'personality', 'cleanliness', 'languages', 'lookingFor', 'connectVia', 'phone', 'meetIRL'];
+        let isValid = true;
+        
+        requiredIds.forEach(id => {
+            const el = document.getElementById(id);
+            if(!el.value.trim()) {
+                isValid = false;
+                el.style.borderColor = "#EF4444"; // Highlight error in red
+            } else {
+                el.style.borderColor = "rgba(59, 130, 246, 0.3)";
+            }
+        });
+
+        if (!isValid) {
+            document.getElementById("error-message").style.display = "block";
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+            return;
+        }
+
+        document.getElementById("error-message").style.display = "none";
+
+        // Collect Checked Interests
+        const selectedInterests = [];
+        document.querySelectorAll('.interest-chip input:checked').forEach(checkbox => {
+            selectedInterests.push(checkbox.value);
+        });
+
+        // Collect all data
+        const formData = {
+            fullName: document.getElementById('fullName').value,
+            age: document.getElementById('age').value,
+            gender: document.getElementById('gender').value,
+            currentCountry: document.getElementById('currentCountry').value,
+            currentCity: document.getElementById('currentCity').value,
+            occupation: document.getElementById('occupation').value,
+            
+            destCountry: document.getElementById('destCountry').value,
+            destCity: document.getElementById('destCity').value,
+            purpose: document.getElementById('purpose').value,
+            moveDate: document.getElementById('moveDate').value,
+            duration: document.getElementById('duration').value,
+            firstTime: document.getElementById('firstTime').value,
+            
+            personality: document.getElementById('personality').value,
+            cleanliness: document.getElementById('cleanliness').value,
+            sleep: document.getElementById('sleep').value,
+            socialStyle: document.getElementById('socialStyle').value,
+            workStyle: document.getElementById('workStyle').value,
+            weekend: document.getElementById('weekend').value,
+            
+            languages: document.getElementById('languages').value,
+            openCulture: document.getElementById('openCulture').value,
+            food: document.getElementById('food').value,
+            alcohol: document.getElementById('alcohol').value,
+            smoking: document.getElementById('smoking').value,
+            
+            interests: selectedInterests,
+            lookingFor: document.getElementById('lookingFor').value,
+            bio: document.getElementById('bio').value,
+            
+            connectVia: document.getElementById('connectVia').value,
+            phone: document.getElementById('phone').value,
+            meetIRL: document.getElementById('meetIRL').value,
+            
+            timestamp: firebase.firestore.FieldValue.serverTimestamp()
+        };
+
+        // Firebase Integration
+        // Note: Assuming auth is initialized in app.js
+        const user = firebase.auth().currentUser;
+        if (user) {
+            db.collection("users").doc(user.uid).set(formData, { merge: true })
+            .then(() => {
+                alert("Profile created successfully! Finding connections...");
+                window.location.href = 'listings-global.html'; // Or wherever you route after
+            })
+            .catch((error) => {
+                console.error("Error writing document: ", error);
+                alert("Error saving profile. Please try again.");
+            });
+        } else {
+            alert("Please log in to save your profile.");
+            // For testing UI without login, you can comment the above and use:
+            // console.log("Form Data: ", formData);
+            // window.location.href = "listings-global.html";
+        }
+    }
+</script>
+
+</body>
+</html>

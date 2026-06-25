@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roomiva Local - Listings</title>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+<script src="firebase.js"></script>
+<script src="app.js"></script>
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+
+body {
+    background-color: #F4F1EA; 
+    background-image: 
+        radial-gradient(circle at 15% 30%, rgba(143, 188, 143, 0.35) 0%, transparent 45%),
+        radial-gradient(circle at 85% 70%, rgba(157, 190, 198, 0.4) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(244, 241, 234, 0.5) 0%, transparent 100%);
+    background-attachment: fixed;
+    color: #2A4032;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* --- Top Navigation Bar --- */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 40px;
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+    flex-wrap: wrap; /* Helps on smaller screens */
+    gap: 15px;
+}
+
+.nav-left {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    flex-wrap: wrap;
+}
+
+.title {
+    font-size: 26px;
+    color: #1E3829;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+/* --- Relocation Support Button --- */
+.relocation-btn {
+    padding: 12px 24px;
+    background: linear-gradient(135deg, #558B6E, #2A4032);
+    color: #F4F1EA;
+    border: none;
+    border-radius: 14px; /* Nice rounded corners */
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 6px 15px rgba(42, 64, 50, 0.15);
+    transition: 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.relocation-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(42, 64, 50, 0.25);
+    background: linear-gradient(135deg, #619D7D, #1E3829);
+}
+
+/* --- Profile Dropdown Menu --- */
+.profile-menu {
+    position: relative;
+    display: inline-block;
+}
+
+.current-user-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: #558B6E;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 3px solid white;
+    box-shadow: 0 4px 10px rgba(42, 64, 50, 0.15);
+    transition: transform 0.3s;
+    overflow: hidden;
+}
+
+.current-user-avatar:hover { transform: scale(1.05); }
+.current-user-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 65px;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    min-width: 180px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(42, 64, 50, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    overflow: hidden;
+}
+
+.dropdown-content.show {
+    display: block;
+    animation: fadeIn 0.2s ease-in-out;
+}
+
+.dropdown-content a {
+    color: #1E3829;
+    padding: 14px 20px;
+    text-decoration: none;
+    display: block;
+    font-weight: 500;
+    font-size: 14px;
+    transition: background 0.2s;
+}
+
+.dropdown-content a:hover {
+    background: rgba(85, 139, 110, 0.15);
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- Main Content Grid --- */
+.main-content {
+    padding: 40px 20px;
+    flex: 1;
+}
+
+.list-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 30px;
+    max-width: 1100px;
+    margin: auto;
+}
+
+/* --- Listing Cards --- */
+.card {
+    background: rgba(255, 255, 255, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 20px;
+    padding: 30px 25px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 8px 32px rgba(42, 64, 50, 0.05);
+    transition: 0.4s;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+.card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 40px rgba(42, 64, 50, 0.12);
+    background: rgba(255, 255, 255, 0.6);
+}
+
+.like-btn {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    transition: transform 0.2s;
+    color: #ccc;
+}
+
+.like-btn:hover {
+    transform: scale(1.2);
+}
+
+.like-btn.liked {
+    color: #e63946;
+}
+
+.avatar {
+    width: 85px;
+    height: 85px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    margin: 0 auto 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    font-weight: 600;
+    color: #355C47;
+    border: 2px solid rgba(85, 139, 110, 0.3);
+    box-shadow: 0 4px 10px rgba(42, 64, 50, 0.08);
+    overflow: hidden;
+}
+
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+.name { font-size: 22px; font-weight: 600; margin-bottom: 5px; color: #1E3829; }
+.college-text { font-size: 13px; color: #558B6E; font-weight: 600; margin-bottom: 15px; text-transform: uppercase; }
+.info { font-size: 14px; color: #4a5c51; margin-bottom: 8px; font-weight: 500; display: flex; justify-content: space-between; padding: 0 10px; }
+
+/* Buttons */
+.button-group { margin-top: auto; padding-top: 20px; display: flex; flex-direction: column; gap: 10px; }
+
+.btn {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 25px;
+    background: linear-gradient(135deg, #558B6E, #2A4032);
+    color: #F4F1EA;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+    box-shadow: 0 6px 15px rgba(42, 64, 50, 0.15);
+    font-size: 14px;
+}
+
+.btn:hover { background: linear-gradient(135deg, #619D7D, #1E3829); }
+.compare { background: rgba(255, 255, 255, 0.7); color: #1E3829; border: 1px solid rgba(85, 139, 110, 0.4); box-shadow: none; }
+.compare:hover { background: rgba(255, 255, 255, 0.95); border-color: #558B6E; }
+
+/* --- Quote Banner Footer --- */
+.quote-banner {
+    text-align: center;
+    padding: 30px 20px;
+    background: rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(255, 255, 255, 0.5);
+    color: #2A4032;
+    font-style: italic;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.quote-banner span { font-weight: 700; color: #558B6E; }
+
+/* Mobile */
+@media(max-width:768px) {
+    .navbar { padding: 15px 20px; justify-content: center; }
+    .nav-left { flex-direction: column; gap: 10px; text-align: center; }
+    .title { font-size: 22px; }
+    .list-container { grid-template-columns: 1fr; max-width: 400px; }
+}
+</style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="nav-left">
+        <div class="title">Roomiva Local</div>
+        <button class="relocation-btn" onclick="window.location.href='relocation.html'">
+            📦 Relocation Support
+        </button>
+    </div>
+    
+    <div class="profile-menu">
+        <div class="current-user-avatar" id="nav-avatar"></div>
+        <div class="dropdown-content">
+            <a href="javascript:void(0)" onclick="goMyProfile()">My Profile</a>
+            <a href="javascript:void(0)" onclick="goToFavorites()">Liked Profiles ❤️</a>
+        </div>
+    </div>
+</header>
+
+<main class="main-content">
+    <div id="list" class="list-container"></div>
+</main>
+
+<footer class="quote-banner" id="quote-banner">
+    "A good roommate can make your best days better and your worst days bearable." <br> <span>- Roomiva Local</span>
+</footer>
+
+<script>
+// Array of random friendship/roommate quotes
+const quotes = [
+    '"A good roommate can make your best days better and your worst days bearable."',
+    '"Living together is an art of patience and a journey of friendship."',
+    '"Find someone who shares your vibe, not just your rent."',
+    '"Great roommates are hard to find, difficult to leave, and impossible to forget."'
+];
+
+// Display a random quote on page load
+document.getElementById('quote-banner').innerHTML = quotes[Math.floor(Math.random() * quotes.length)] + '<br><span>- Roomiva Local</span>';
+
+// Initialize Liked Array from local storage
+let likedProfiles = JSON.parse(localStorage.getItem("likedProfiles")) || [];
+
+// Dropdown Menu Click Logic
+document.addEventListener('DOMContentLoaded', () => {
+    const avatarBtn = document.getElementById('nav-avatar');
+    const dropdown = document.querySelector('.dropdown-content');
+
+    // Toggle the dropdown when clicking the profile picture
+    avatarBtn.addEventListener('click', function(event) {
+        dropdown.classList.toggle('show');
+        event.stopPropagation(); 
+    });
+
+    // Close the dropdown if the user clicks anywhere outside of it
+    window.addEventListener('click', function(event) {
+        if (!event.target.closest('.profile-menu')) {
+            if (dropdown.classList.contains('show')) {
+                dropdown.classList.remove('show');
+            }
+        }
+    });
+});
+
+auth.onAuthStateChanged(user => {
+    if(!user) return;
+
+    // Fetch Current User
+    db.collection("users").doc(user.uid).get().then(doc => {
+        if(doc.exists) {
+            const myData = doc.data();
+            const navAvatar = document.getElementById("nav-avatar");
+            const imageUrl = myData.profileImage || myData.photoURL; 
+
+            if (imageUrl && imageUrl.trim() !== "") {
+                navAvatar.innerHTML = `<img src="${imageUrl}" alt="Profile">`;
+            } else {
+                navAvatar.innerHTML = (myData.name || "U").charAt(0).toUpperCase();
+            }
+        }
+    });
+
+    // Fetch Listings
+    db.collection("users").get().then(snapshot => {
+        let count = 0;
+        const list = document.getElementById("list");
+        list.innerHTML = "";
+
+        snapshot.forEach(doc => {
+            if(doc.id !== user.uid && count < 10) {
+                const d = doc.data();
+                const firstLetter = (d.name || "U").charAt(0).toUpperCase();
+                const cardImgUrl = d.profileImage || d.photoURL;
+                const avatarHTML = (cardImgUrl && cardImgUrl.trim() !== "") 
+                    ? `<img src="${cardImgUrl}" alt="Profile">` 
+                    : firstLetter;
+
+                // Check if this profile is already liked
+                const isLiked = likedProfiles.includes(doc.id) ? 'liked' : '';
+                const heartIcon = isLiked ? '❤️' : '🤍';
+
+                list.innerHTML += `
+                    <div class="card">
+                        <button class="like-btn ${isLiked}" id="btn-${doc.id}" onclick="toggleLike('${doc.id}')">${heartIcon}</button>
+                        <div class="avatar">${avatarHTML}</div>
+                        
+                        <div class="name">${d.name || "Unknown"}</div>
+                        <div class="college-text">${d.college || "College not set"}</div>
+                        
+                        <div class="info"><span>Language:</span> <b>${d.motherTongue || "-"}</b></div>
+                        <div class="info"><span>Room type:</span> <b>${d.accommodation || "-"}</b></div>
+                        <div class="info"><span>Budget:</span> <b>₹${d.budget || "-"}</b></div>
+
+                        <div class="button-group">
+                            <button class="btn" onclick="openProfile('${doc.id}')">View Profile</button>
+                            <button class="btn compare" onclick="compareUser('${doc.id}')">Compare</button>
+                        </div>
+                    </div>
+                `;
+                count++;
+            }
+        });
+    });
+});
+
+/* Toggle Like Function */
+function toggleLike(id) {
+    const btn = document.getElementById(`btn-${id}`);
+    
+    if (likedProfiles.includes(id)) {
+        // Unlike
+        likedProfiles = likedProfiles.filter(profileId => profileId !== id);
+        btn.classList.remove('liked');
+        btn.innerText = '🤍';
+    } else {
+        // Like
+        likedProfiles.push(id);
+        btn.classList.add('liked');
+        btn.innerText = '❤️';
+    }
+    
+    // Save to local storage
+    localStorage.setItem("likedProfiles", JSON.stringify(likedProfiles));
+}
+
+function openProfile(id){
+    localStorage.setItem("profile", id);
+    window.location = "profile.html";
+}
+
+function compareUser(id){
+    let compareList = JSON.parse(localStorage.getItem("compareList")) || [];
+    let addMode = localStorage.getItem("addMode");
+
+    if (addMode === "true") {
+        // 🔥 Replace last person instead of blocking
+        if (compareList.length >= 2) {
+            compareList.pop(); // remove last
+        }
+        compareList.push(id);
+
+        localStorage.setItem("compareList", JSON.stringify(compareList));
+        localStorage.removeItem("addMode");
+
+    } else {
+        // normal flow
+        if (!compareList.includes(id)) {
+            if (compareList.length < 2) {
+                compareList.push(id);
+                localStorage.setItem("compareList", JSON.stringify(compareList));
+            } else {
+                alert("You can compare only 2 people");
+                return;
+            }
+        }
+    }
+
+    window.location = "compare.html";
+}
+function goMyProfile(){
+    window.location = "myprofile.html"; 
+}
+
+function goToFavorites() {
+    window.location = "favorites.html";
+}
+</script>
+
+</body>
+</html>

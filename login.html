@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Roomiva Local - Login</title>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+
+<script src="firebase.js"></script>
+<script src="app.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+/* BACKGROUND */
+body {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #F4F1EA; 
+    background-image: 
+        radial-gradient(circle at 15% 30%, rgba(143, 188, 143, 0.35) 0%, transparent 45%),
+        radial-gradient(circle at 85% 70%, rgba(157, 190, 198, 0.4) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(244, 241, 234, 0.5) 0%, transparent 100%);
+    background-attachment: fixed;
+    color: #2A4032;
+    padding: 20px;
+}
+
+/* LOGIN CARD */
+.container {
+    background: rgba(255, 255, 255, 0.4);
+    padding: 40px;
+    width: 380px;
+    border-radius: 24px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow: 0 10px 40px rgba(42, 64, 50, 0.1);
+    text-align: center;
+}
+
+/* LOGO */
+.logo {
+    font-size: 30px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: #1E3829;
+}
+
+.logo span {
+    color: #558B6E;
+}
+
+h2 {
+    margin-bottom: 25px;
+    color: #355C47;
+    font-size: 22px;
+}
+
+/* INPUT FIELDS */
+input {
+    width: 100%;
+    padding: 14px;
+    margin: 8px 0;
+    border-radius: 10px;
+    border: 1px solid rgba(85, 139, 110, 0.3);
+    background: rgba(255, 255, 255, 0.65);
+    color: #1E3829;
+    font-size: 14px;
+    outline: none;
+    transition: 0.3s;
+}
+
+input::placeholder {
+    color: #558B6E;
+    opacity: 0.8;
+}
+
+input:focus {
+    border-color: #558B6E;
+    box-shadow: 0 0 12px rgba(85, 139, 110, 0.25);
+    background: rgba(255, 255, 255, 0.9);
+}
+
+/* BUTTON */
+button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(135deg, #558B6E, #2A4032);
+    color: #F4F1EA;
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+    transition: 0.3s;
+    box-shadow: 0 6px 15px rgba(42, 64, 50, 0.2);
+}
+
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(42, 64, 50, 0.3);
+    background: linear-gradient(135deg, #619D7D, #1E3829);
+}
+
+/* SIGNUP TOGGLE */
+.toggle {
+    margin-top: 15px;
+    font-size: 14px;
+    cursor: pointer;
+    color: #355C47;
+    transition: 0.2s;
+    font-weight: 500;
+}
+
+.toggle:hover {
+    color: #1E3829;
+    text-decoration: underline;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<div class="logo">Roomiva <span>Local</span></div>
+<h2>Login / Sign Up</h2>
+
+<input id="email" type="email" placeholder="Email"><br>
+<input id="password" type="password" placeholder="Password"><br>
+<hr style="margin:20px 0; border: none; height: 1px; background: rgba(85, 139, 110, 0.2);">
+
+<input id="phone" type="text" placeholder="Phone Number (+91XXXXXXXXXX)">
+
+<div id="recaptcha-container"></div>
+
+<input id="otp" type="text" placeholder="Enter OTP">
+
+<button onclick="sendOTP()" style="margin-top:15px;">Send OTP</button>
+<button onclick="verifyOTP()" style="margin-top:10px; background: rgba(255, 255, 255, 0.6); color: #1E3829; border: 1px solid #558B6E; box-shadow: none;">Verify & Login</button>
+<button onclick="login()" style="margin-top:15px;">Login</button>
+<button style="margin-top:10px; background: rgba(255, 255, 255, 0.6); color: #1E3829; border: 1px solid #558B6E; box-shadow: none;" onclick="signup()">Sign Up</button>
+
+<div id="error" style="color:#D9534F; margin-top:12px; font-size:14px; font-weight:500;"></div>
+<div id="spinner" style="display:none; margin-top:12px; color:#355C47; font-weight:500;">Loading...</div>
+</div>
+
+</body>
+</html>

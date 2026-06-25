@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About - Roomiva</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+:root {
+    --local-dark: #1E3829;   /* Dark Green */
+    --local-light: #558B6E;  /* Light Green */
+    --global-dark: #1E3A8A;  /* Dark Blue */
+    --global-light: #3B82F6; /* Light Blue */
+    --light: #F5F5DC;
+    --text: #2b2b2b;
+}
+
+body {
+    background: var(--light);
+    background-image:
+        radial-gradient(circle at 20% 30%, rgba(85, 139, 110, 0.15), transparent 40%),
+        radial-gradient(circle at 80% 20%, rgba(59, 130, 246, 0.15), transparent 40%);
+    background-attachment: fixed;
+    color: var(--text);
+    overflow-x: hidden;
+}
+
+/* Header & Navigation */
+header {
+    position: fixed;
+    width: 100%;
+    top: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 60px;
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    z-index: 1000;
+}
+
+.logo {
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.logo .local-dark { color: var(--local-dark); }
+.logo .local-light { color: var(--local-light); }
+.logo .global-dark { color: var(--global-dark); }
+.logo .global-light { color: var(--global-light); }
+.logo .pipe {
+    color: #333;
+    margin: 0 5px;
+    font-weight: 400;
+}
+
+nav a {
+    position: relative;
+    margin-left: 25px;
+    text-decoration: none;
+    color: var(--text);
+    font-weight: 500;
+    padding-bottom: 5px;
+}
+
+/* Smooth Animated Hover Underline */
+nav a::after {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 3px;
+    bottom: 0;
+    left: 0;
+    background: linear-gradient(90deg, var(--local-light), var(--global-light));
+    transition: width 0.3s ease-in-out;
+    border-radius: 2px;
+}
+
+nav a:hover::after {
+    width: 100%;
+}
+
+/* MAIN SECTION */
+.about-section {
+    padding: 140px 20px 60px;
+    max-width: 1000px;
+    margin: auto;
+    text-align: center;
+}
+
+.about-section h1 {
+    font-size: 46px;
+    margin-bottom: 10px;
+    background: linear-gradient(90deg, var(--local-light), var(--global-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 700;
+}
+
+.quote {
+    font-size: 15px;
+    color: var(--local-light);
+    font-style: italic;
+    margin-bottom: 40px;
+    font-weight: 500;
+}
+
+.about-section p.desc {
+    font-size: 16px;
+    line-height: 1.8;
+    margin-bottom: 25px;
+    opacity: 0.9;
+    max-width: 850px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* TEAM SECTION */
+.team {
+    margin-top: 60px;
+}
+
+.team h2 {
+    color: var(--local-dark);
+    margin-bottom: 30px;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.team-members {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+}
+
+.member-box {
+    padding: 18px 28px;
+    border-radius: 15px;
+    background: white;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+    transition: 0.4s;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.member-box:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+    color: var(--local-light);
+}
+
+/* FOOTER */
+footer {
+    text-align: center;
+    padding: 25px;
+    background: var(--local-dark);
+    color: white;
+    margin-top: 60px;
+    font-size: 14px;
+    width: 100%;
+}
+
+/* MOBILE */
+@media(max-width:768px) {
+    header {
+        padding: 15px 20px;
+        flex-direction: column;
+        gap: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        <span class="local-dark">Roomiva</span><span class="local-light">Local</span> <span class="pipe">|</span>
+        <span class="global-dark">Roomiva</span><span class="global-light">Global</span>
+    </div>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="download.html">Download</a>
+    </nav>
+</header>
+
+<section class="about-section">
+
+    <h1>About Roomiva</h1>
+    
+    <div class="quote">
+        "Friendship is born at that moment when one person says to another,<br>
+        ‘What! You too? I thought I was the only one.’" <br>— C.S. Lewis
+    </div>
+
+    <p class="desc">
+        Roomiva is a smart roommate matching platform created to simplify shared living experiences for students and young professionals. Finding a roommate can often be stressful and uncertain, especially when personalities, habits, and lifestyles do not align. Roomiva aims to solve this problem by introducing a structured and intelligent compatibility-based matching system.
+    </p>
+
+    <p class="desc">
+        The platform collects essential information through a carefully designed questionnaire that focuses on personality traits, language preferences, accommodation type, lifestyle habits, and budget considerations. Using this data, Roomiva generates compatibility scores that help users compare potential roommates and make informed decisions before connecting.
+    </p>
+
+    <p class="desc">
+        Our goal is to create a smoother, safer, and more comfortable roommate selection process. Instead of random matching, Roomiva promotes compatibility, understanding, and better shared living environments. This project reflects innovation, user-centered design, and modern web development practices.
+    </p>
+
+    <div class="team">
+        <h2>Website Creators</h2>
+        <div class="team-members">
+            <div class="member-box">Aayush Kate</div>
+            <div class="member-box">Samarth Patil</div>
+            <div class="member-box">Prathamesh Mane</div>
+            <div class="member-box">Atharv Deshmukh</div>
+        </div>
+    </div>
+    
+    <div class="team" style="margin-top: 40px;">
+        <h2>Guided By</h2>
+        <div class="team-members">
+            <div class="member-box">Mrs. Radha Deoghare</div>
+        </div>
+    </div>
+
+</section>
+
+<footer>
+    © 2026 Roomiva Local & Roomiva Global • Smart Roommate Matching Platform
+</footer>
+
+</body>
+</html>

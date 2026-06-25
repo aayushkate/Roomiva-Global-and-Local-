@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduMate - Profile</title>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+<script src="firebase.js"></script>
+<script src="app.js"></script>
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+body {
+    background-color: #F4F1EA; 
+    background-image: 
+        radial-gradient(circle at 15% 30%, rgba(143, 188, 143, 0.35) 0%, transparent 45%),
+        radial-gradient(circle at 85% 70%, rgba(157, 190, 198, 0.4) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(244, 241, 234, 0.5) 0%, transparent 100%);
+    background-attachment: fixed;
+    color: #2A4032;
+    padding: 60px 20px;
+    min-height: 100vh;
+}
+
+/* Container */
+.profile-card {
+    max-width: 1000px;
+    margin: auto;
+    background: rgba(255, 255, 255, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 24px;
+    padding: 40px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 10px 40px rgba(42, 64, 50, 0.1);
+}
+
+/* Top layout */
+.top {
+    display: flex;
+    gap: 40px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+/* Avatar */
+.avatar {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 54px;
+    font-weight: 700;
+    color: #355C47;
+    border: 3px solid rgba(85, 139, 110, 0.4);
+    box-shadow: 0 6px 15px rgba(42, 64, 50, 0.1);
+    overflow: hidden; /* Added so the image doesn't spill out of the circle */
+}
+
+/* Added rule to make the image fit the circle perfectly */
+.avatar img { 
+    width: 100%; 
+    height: 100%; 
+    object-fit: cover; 
+}
+
+/* Info */
+.info {
+    flex: 1;
+}
+
+.name {
+    font-size: 32px;
+    color: #1E3829;
+    margin-bottom: 12px;
+    font-weight: 700;
+}
+
+.field {
+    margin-bottom: 8px;
+    font-size: 15px;
+    font-weight: 500;
+    opacity: 0.9;
+    background: rgba(255, 255, 255, 0.3);
+    padding: 8px 12px;
+    border-radius: 8px;
+    display: inline-block;
+    margin-right: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+/* Divider */
+.divider {
+    height: 1px;
+    background: rgba(85, 139, 110, 0.3);
+    margin: 30px 0;
+}
+
+/* Lifestyle grid */
+.lifestyle {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.box {
+    background: rgba(255, 255, 255, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 16px;
+    padding: 20px;
+    text-align: center;
+    transition: 0.3s;
+    box-shadow: 0 4px 15px rgba(42, 64, 50, 0.05);
+}
+
+.box:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(42, 64, 50, 0.1);
+    background: rgba(255, 255, 255, 0.6);
+}
+
+.box h4 {
+    color: #355C47;
+    margin-bottom: 8px;
+    font-size: 16px;
+    border-bottom: 1px solid rgba(85, 139, 110, 0.2);
+    padding-bottom: 6px;
+}
+
+/* Buttons */
+.actions {
+    margin-top: 35px;
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    flex: 1;
+    padding: 14px;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(135deg, #558B6E, #2A4032);
+    color: #F4F1EA;
+    font-weight: 600;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s;
+    box-shadow: 0 6px 15px rgba(42, 64, 50, 0.2);
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(42, 64, 50, 0.3);
+    background: linear-gradient(135deg, #619D7D, #1E3829);
+}
+
+.secondary {
+    background: rgba(255, 255, 255, 0.6);
+    color: #1E3829;
+    border: 1px solid #558B6E;
+    box-shadow: none;
+}
+
+.secondary:hover {
+    background: rgba(255, 255, 255, 0.9);
+    color: #1E3829;
+    box-shadow: 0 5px 15px rgba(85, 139, 110, 0.2);
+}
+
+/* Mobile */
+@media(max-width:768px) {
+    .top { flex-direction: column; text-align: center; gap: 20px; }
+    .avatar { margin: auto; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="profile-card">
+
+<div class="top">
+<div class="avatar" id="avatar">U</div>
+
+<div class="info" id="info">
+<h2 class="name">Loading...</h2>
+</div>
+</div>
+
+<div class="divider"></div>
+
+<h3 style="margin-bottom:20px; color:#355C47; font-size: 24px;">Lifestyle & Behaviour</h3>
+
+<div class="lifestyle" id="lifestyle"></div>
+
+<div class="actions">
+<button class="btn" onclick="goCompare()">Compare</button>
+<button class="btn secondary" onclick="window.history.back()">Back</button>
+</div>
+
+</div>
+
+<script>
+const id = localStorage.getItem("profile");
+
+db.collection("users").doc(id).get().then(doc=>{
+  const d = doc.data();
+
+  /* Avatar Logic Update: Checks for image URL first, falls back to letter */
+  const avatarDiv = document.getElementById("avatar");
+  const imageUrl = d.profileImage || d.photoURL; 
+
+  if (imageUrl && imageUrl.trim() !== "") {
+      avatarDiv.innerHTML = `<img src="${imageUrl}" alt="Profile">`;
+  } else {
+      avatarDiv.innerText = (d.name || "U").charAt(0).toUpperCase();
+  }
+
+  /* Basic info */
+  document.getElementById("info").innerHTML = `
+    <h2 class="name">${d.name || "Unknown"}</h2>
+    <div class="field">College: ${d.college || "-"}</div>
+    <div class="field">Course: ${d.course || "-"}</div>
+    <div class="field">Hometown: ${d.hometown || "-"}</div>
+    <div class="field">Language: ${d.motherTongue || "-"}</div>
+    <div class="field">Accommodation: ${d.accommodation || "-"}</div>
+    <div class="field">Budget: ₹${d.budget || "-"}</div>
+    <div class="field">Phone: ${d.phone || "-"}</div>
+  `;
+
+  /* Lifestyle */
+  document.getElementById("lifestyle").innerHTML = `
+    <div class="box"><h4>Personality</h4>${d.personality || "-"}</div>
+    <div class="box"><h4>Cleanliness</h4>${d.cleanliness || "-"}</div>
+    <div class="box"><h4>Sleep Schedule</h4>${d.sleep || "-"}</div>
+    <div class="box"><h4>Noise Tolerance</h4>${d.noise || "-"}</div>
+    <div class="box"><h4>Roommates</h4>${d.roommates || "-"}</div>
+    <div class="box"><h4>Searching Roommate</h4>${d.searchRoommate || "-"}</div>
+  `;
+});
+
+/* Compare */
+function goCompare(){
+  let compareList = JSON.parse(localStorage.getItem("compareList")) || [];
+
+  if (!compareList.includes(id)) {
+      if (compareList.length < 2) {
+          compareList.push(id);
+          localStorage.setItem("compareList", JSON.stringify(compareList));
+          alert("Added for comparison");
+      } else {
+          alert("You can compare only 2 people");
+      }
+  }
+
+  window.location = "compare.html";
+}
+</script>
+
+</body>
+</html>

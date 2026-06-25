@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roomiva Global - Liked Profiles</title>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+<script src="firebase.js"></script>
+<style>
+/* Base Theme for Roomiva Global (Light & Dark Blue) */
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+
+body {
+    background-color: #eaf2f8; /* Soft light blue background */
+    background-image: linear-gradient(135deg, #eaf2f8 0%, #d4e6f1 100%);
+    color: #154360; /* Deep dark blue text */
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* --- Navigation Bar --- */
+.navbar { 
+    display: flex; 
+    align-items: center; 
+    padding: 15px 40px; 
+    background: rgba(255, 255, 255, 0.75); 
+    backdrop-filter: blur(12px); 
+    border-bottom: 1px solid rgba(255, 255, 255, 0.6); 
+    position: sticky; 
+    top: 0; 
+    z-index: 100; 
+    box-shadow: 0 4px 15px rgba(21, 67, 96, 0.05); 
+}
+
+.back-btn { 
+    background: none; 
+    border: none; 
+    font-size: 1.5rem; 
+    color: #21618c; 
+    cursor: pointer; 
+    margin-right: 15px; 
+    font-weight: bold;
+    transition: transform 0.2s;
+}
+
+.back-btn:hover { transform: scale(1.1); }
+.title { font-size: 24px; color: #1a5276; font-weight: 700; }
+
+/* --- Beautiful Quote Banner --- */
+.quote-container {
+    background: linear-gradient(135deg, #ebf5fb, #d6eaf8);
+    margin: 30px auto;
+    padding: 30px;
+    border-radius: 20px;
+    max-width: 800px;
+    text-align: center;
+    box-shadow: 0 8px 25px rgba(21, 67, 96, 0.08);
+    border: 1px solid #ffffff;
+    position: relative;
+    overflow: hidden;
+}
+
+.quote-icon {
+    font-size: 60px;
+    color: rgba(33, 97, 140, 0.1);
+    position: absolute;
+    top: -10px;
+    left: 20px;
+    font-family: Georgia, serif;
+}
+
+.quote-text {
+    font-size: 18px;
+    font-weight: 500;
+    color: #154360;
+    font-style: italic;
+    line-height: 1.6;
+    margin-bottom: 10px;
+    position: relative;
+    z-index: 2;
+}
+
+.quote-author {
+    font-size: 14px;
+    color: #2874a6;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* --- Main Content Grid --- */
+.main-content { padding: 0 20px 50px 20px; flex: 1; }
+.list-container { 
+    display: grid; 
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); 
+    gap: 25px; 
+    max-width: 1100px; 
+    margin: auto; 
+}
+
+/* --- Global Card Styling --- */
+.card { 
+    background: #fdfefe; 
+    border: 1px solid rgba(255, 255, 255, 0.9); 
+    border-radius: 15px; 
+    padding: 25px; 
+    box-shadow: 0 4px 15px rgba(0,0,0,0.04); 
+    transition: 0.3s; 
+    display: flex; 
+    flex-direction: column; 
+    position: relative; 
+}
+
+.card:hover { 
+    transform: translateY(-5px); 
+    box-shadow: 0 10px 25px rgba(21, 67, 96, 0.12); 
+}
+
+/* Like Heart SVG (Keeping red for contrast, but refined) */
+.like-btn { 
+    position: absolute; 
+    top: 20px; 
+    right: 20px; 
+    background: none; 
+    border: none; 
+    cursor: pointer; 
+    transition: transform 0.2s; 
+}
+.like-btn:hover { transform: scale(1.15); }
+.like-btn svg { width: 22px; height: 22px; }
+
+/* Avatar */
+.avatar { 
+    width: 75px; 
+    height: 75px; 
+    border-radius: 50%; 
+    background: #ffffff; 
+    margin: 0 auto 15px; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    font-size: 26px; 
+    font-weight: 600; 
+    color: #154360; 
+    border: 1px solid #dcdcdc; 
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05); 
+    overflow: hidden; 
+}
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Text & Info */
+.name { font-size: 18px; font-weight: 700; text-align: center; color: #1a5276; margin-bottom: 4px; }
+.university-text { font-size: 11px; color: #2874a6; font-weight: 700; text-align: center; margin-bottom: 20px; text-transform: uppercase; }
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 13px;
+}
+.info-row .label { color: #5499c7; }
+.info-row .value { color: #1a5276; font-weight: 700; text-align: right; }
+
+/* Buttons */
+.button-group { margin-top: auto; padding-top: 20px; display: flex; flex-direction: column; gap: 10px; }
+
+.btn { 
+    width: 100%; 
+    padding: 12px; 
+    border-radius: 20px; 
+    font-weight: 600; 
+    cursor: pointer; 
+    transition: 0.2s; 
+    font-size: 13px; 
+}
+
+.btn-primary { 
+    background: #21618c; 
+    color: #ffffff; 
+    border: none; 
+}
+.btn-primary:hover { background: #154360; }
+
+.btn-secondary { 
+    background: transparent; 
+    color: #1a5276; 
+    border: 1px solid #85c1e9; 
+}
+.btn-secondary:hover { background: #ebf5fb; border-color: #21618c; }
+
+.empty-state { text-align: center; padding: 50px; font-size: 18px; color: #2874a6; font-weight: 500; width: 100%; grid-column: 1 / -1;}
+
+@media(max-width:768px) {
+    .navbar { padding: 15px 20px; }
+    .quote-container { margin: 20px; padding: 20px; }
+    .list-container { grid-template-columns: 1fr; max-width: 400px; }
+}
+</style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <button class="back-btn" onclick="window.location='listings-global.html'">←</button>
+    <div class="title">Favorites</div>
+</header>
+
+<div class="quote-container">
+    <div class="quote-icon">"</div>
+    <div class="quote-text" id="quote-text">Loading quote...</div>
+    <div class="quote-author">- Roomiva Global -</div>
+</div>
+
+<main class="main-content">
+    <div id="list" class="list-container">
+        </div>
+</main>
+
+<script>
+// Rotating Global Friendship Quotes
+const quotes = [
+    "A great roommate makes a new country feel like home instantly.",
+    "Crossing borders is easier when you have the right person to share the journey with.",
+    "Find someone whose vibe matches yours, no matter where in the world you are.",
+    "Global experiences are best shared. Choose your living partner wisely.",
+    "A peaceful mind starts with a peaceful living space, wherever you land."
+];
+document.getElementById('quote-text').innerText = quotes[Math.floor(Math.random() * quotes.length)];
+
+// Get the liked array from storage
+let likedProfiles = JSON.parse(localStorage.getItem("likedProfiles")) || [];
+
+auth.onAuthStateChanged(user => {
+    if(!user) return;
+
+    const list = document.getElementById("list");
+    list.innerHTML = "";
+
+    if (likedProfiles.length === 0) {
+        list.innerHTML = `<div class="empty-state">You haven't liked any profiles yet.<br><br><span style="font-size:14px; opacity: 0.8;">Go back to global listings and click the heart icon to save them here!</span></div>`;
+        return;
+    }
+
+    db.collection("users").get().then(snapshot => {
+        snapshot.forEach(doc => {
+            // ONLY render if the doc.id is inside our likedProfiles array
+            if(doc.id !== user.uid && likedProfiles.includes(doc.id)) {
+                const d = doc.data();
+                const firstLetter = (d.name || "U").charAt(0).toUpperCase();
+                const cardImgUrl = d.profileImage || d.photoURL;
+                const avatarHTML = (cardImgUrl && cardImgUrl.trim() !== "") 
+                    ? `<img src="${cardImgUrl}" alt="Profile">` 
+                    : firstLetter;
+
+                // Red filled heart with black stroke matching your UI
+                const heartSvg = `
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="#e63946" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>`;
+
+                // Accommodate 'university' or fallback to 'college' for global scale
+                const uniLocation = d.university || d.college || d.location || "International Student";
+
+                list.innerHTML += `
+                    <div class="card" id="card-${doc.id}">
+                        <button class="like-btn" onclick="removeLike('${doc.id}')" title="Remove from Favorites">${heartSvg}</button>
+                        <div class="avatar">${avatarHTML}</div>
+                        
+                        <div class="name">${d.name || "Unknown User"}</div>
+                        <div class="university-text">${uniLocation}</div>
+                        
+                        <div class="info-row">
+                            <span class="label">Nationality/Lang:</span>
+                            <span class="value">${d.nationality || d.motherTongue || "-"}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">Room type:</span>
+                            <span class="value">${d.accommodation || "-"}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">Budget:</span>
+                            <span class="value">$${d.budget || "-"}</span>
+                        </div>
+
+                        <div class="button-group">
+                            <button class="btn btn-primary" onclick="openProfile('${doc.id}')">View Global Profile</button>
+                            <button class="btn btn-secondary" onclick="compareUser('${doc.id}')">Compare</button>
+                        </div>
+                    </div>
+                `;
+            }
+        });
+    });
+});
+
+/* Remove Like directly from the favorites page */
+function removeLike(id) {
+    // Remove from array
+    likedProfiles = likedProfiles.filter(profileId => profileId !== id);
+    
+    // Update local storage
+    localStorage.setItem("likedProfiles", JSON.stringify(likedProfiles));
+    
+    // Remove the card from the screen instantly for a snappy UI
+    const card = document.getElementById(`card-${id}`);
+    if (card) {
+        card.style.display = 'none';
+    }
+
+    // Show empty message if it was the last one
+    if (likedProfiles.length === 0) {
+        document.getElementById("list").innerHTML = `<div class="empty-state">You haven't liked any profiles yet.<br><br><span style="font-size:14px; opacity: 0.8;">Go back to global 
+
+
+
+ and click the heart icon to save them here!</span></div>`;
+    }
+}
+
+function openProfile(id){
+    localStorage.setItem("profile", id);
+    window.location = "profile.html";
+}
+
+function compareUser(id){
+    localStorage.setItem("compare", id);
+    window.location = "compare.html";
+}
+</script>
+
+</body>
+</html>

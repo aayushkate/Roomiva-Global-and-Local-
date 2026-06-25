@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GlobeNest - User Profile</title>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+<script src="firebase-global.js"></script>
+<script src="app-global.js"></script>
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+body {
+    /* The Global Aesthetic Background: Icy blue-grey base with light and dark blue gradient glowing orbs */
+    background-color: #F0F4F8; 
+    background-image: 
+        radial-gradient(circle at 15% 30%, rgba(96, 165, 250, 0.3) 0%, transparent 45%),
+        radial-gradient(circle at 85% 70%, rgba(30, 64, 175, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(240, 244, 248, 0.5) 0%, transparent 100%);
+    background-attachment: fixed;
+    color: #1E293B; /* Deep slate blue */
+    padding: 60px 20px;
+    min-height: 100vh;
+}
+
+/* Container */
+.profile-card {
+    max-width: 1000px;
+    margin: auto;
+    background: rgba(255, 255, 255, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 24px;
+    padding: 40px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 10px 40px rgba(30, 58, 138, 0.08);
+}
+
+/* Top layout */
+.top {
+    display: flex;
+    gap: 40px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+/* Avatar */
+.avatar {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 54px;
+    font-weight: 700;
+    color: #1E3A8A; /* Navy Blue */
+    border: 3px solid rgba(59, 130, 246, 0.4); /* Blue border */
+    box-shadow: 0 6px 15px rgba(30, 58, 138, 0.1);
+    overflow: hidden; 
+}
+
+.avatar img { 
+    width: 100%; 
+    height: 100%; 
+    object-fit: cover; 
+}
+
+/* Info */
+.info {
+    flex: 1;
+}
+
+.name {
+    font-size: 32px;
+    color: #0F172A;
+    margin-bottom: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+}
+
+.age-gender {
+    font-size: 18px;
+    color: #475569;
+    font-weight: 500;
+}
+
+.field {
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    opacity: 0.9;
+    background: rgba(255, 255, 255, 0.5);
+    padding: 8px 14px;
+    border-radius: 8px;
+    display: inline-block;
+    margin-right: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    color: #1E293B;
+}
+
+/* Bio Section */
+.bio-section {
+    margin-top: 25px;
+    background: rgba(255, 255, 255, 0.6);
+    padding: 20px;
+    border-radius: 12px;
+    border-left: 4px solid #3B82F6;
+    font-style: italic;
+    color: #334155;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* Divider */
+.divider {
+    height: 1px;
+    background: rgba(59, 130, 246, 0.3); /* Light blue divider */
+    margin: 30px 0;
+}
+
+/* Lifestyle grid */
+.lifestyle {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.box {
+    background: rgba(255, 255, 255, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 16px;
+    padding: 20px;
+    text-align: center;
+    transition: 0.3s;
+    box-shadow: 0 4px 15px rgba(30, 58, 138, 0.05);
+}
+
+.box:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(30, 58, 138, 0.1);
+    background: rgba(255, 255, 255, 0.7);
+}
+
+.box h4 {
+    color: #1E3A8A; /* Navy Blue */
+    margin-bottom: 8px;
+    font-size: 16px;
+    border-bottom: 1px solid rgba(59, 130, 246, 0.2);
+    padding-bottom: 6px;
+}
+
+/* Buttons */
+.actions {
+    margin-top: 35px;
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    flex: 1;
+    padding: 14px;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(135deg, #3B82F6, #1E3A8A); /* Light to Dark Blue */
+    color: #FFFFFF;
+    font-weight: 600;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s;
+    box-shadow: 0 6px 15px rgba(30, 58, 138, 0.2);
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(30, 58, 138, 0.3);
+    background: linear-gradient(135deg, #2563EB, #172554);
+}
+
+.secondary {
+    background: rgba(255, 255, 255, 0.7);
+    color: #0F172A;
+    border: 1px solid #3B82F6;
+    box-shadow: none;
+}
+
+.secondary:hover {
+    background: rgba(255, 255, 255, 0.95);
+    color: #172554;
+    border-color: #2563EB;
+    box-shadow: 0 5px 15px rgba(59, 130, 246, 0.15);
+}
+
+/* Mobile */
+@media(max-width:768px) {
+    .top { flex-direction: column; text-align: center; gap: 20px; }
+    .avatar { margin: auto; }
+    .name { justify-content: center; flex-wrap: wrap; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="profile-card">
+
+    <div class="top">
+        <div class="avatar" id="avatar">U</div>
+
+        <div class="info" id="info">
+            <h2 class="name">Loading Profile...</h2>
+        </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <h3 style="margin-bottom:20px; color:#1E3A8A; font-size: 24px;">Global Profile Details</h3>
+
+    <div class="lifestyle" id="lifestyle"></div>
+
+    <div class="actions">
+        <button class="btn" onclick="goCompare()">Compare Compatibility</button>
+        <button class="btn secondary" onclick="window.history.back()">Back</button>
+    </div>
+
+</div>
+
+<script>
+// ================= GLOBAL PROFILE VIEW =================
+
+let profileId = localStorage.getItem("globalProfile");
+
+auth.onAuthStateChanged(user => {
+  if (!user) {
+    window.location = "global-login.html";
+    return;
+  }
+
+  if (!profileId) {
+    alert("No profile selected");
+    window.history.back();
+    return;
+  }
+
+  db.collection("users").doc(profileId).get().then(doc => {
+    if (!doc.exists) {
+      alert("User not found");
+      return;
+    }
+
+    const d = doc.data();
+
+    // ===== AVATAR =====
+    const avatar = document.getElementById("avatar");
+    if (d.photoURL) {
+      avatar.innerHTML = `<img src="${d.photoURL}">`;
+    } else {
+   const displayName = d.name || d.fullName || d.username || "U";
+avatar.innerText = displayName.charAt(0).toUpperCase();
+    }
+
+    // ===== CLEAN DATA =====
+const name = d.name || d.fullName || d.username || "Unknown";
+    const age = d.age ? d.age + " yrs" : "";
+    const gender = d.gender || "";
+    const ageGender = [age, gender].filter(Boolean).join(" • ");
+
+    const origin = (d.currentCity || d.currentCountry) 
+  ? `${d.currentCity || "-"}, ${d.currentCountry || "-"}` 
+  : "Not specified";
+
+const destination = (d.destCity || d.destCountry) 
+  ? `${d.destCity || "-"}, ${d.destCountry || "-"}` 
+  : "Not specified";
+
+    const bio = d.bio ? `"${d.bio}"` : "No bio provided";
+
+    // ===== TOP INFO =====
+    document.getElementById("info").innerHTML = `
+      <h2 class="name">${name} <span class="age-gender">${ageGender}</span></h2>
+      <div style="margin-top:10px;">
+        <div class="field">🌍 Origin: ${origin}</div>
+        <div class="field">📍 Destination: ${destination}</div>
+        <div class="field">🎯 Purpose: ${d.purpose || "-"}</div>
+        <div class="field">💼 Occupation: ${d.occupation || "-"}</div>
+        <div class="field">📅 Move Date: ${d.moveDate || "-"}</div>
+        <div class="field">📞 Contact: ${d.phone || "-"}</div>
+      </div>
+      <div class="bio-section">${bio}</div>
+    `;
+
+    // ===== LIFESTYLE =====
+    document.getElementById("lifestyle").innerHTML = `
+      <div class="box"><h4>Looking For</h4>${d.lookingFor || "-"}</div>
+      <div class="box"><h4>Languages</h4>${d.languages || "-"}</div>
+      <div class="box"><h4>Social Style</h4>${d.socialStyle || "-"}</div>
+      <div class="box"><h4>Personality</h4>${d.personality || "-"}</div>
+      <div class="box"><h4>Cleanliness</h4>${d.cleanliness || "-"}</div>
+      <div class="box"><h4>Food</h4>${d.food || "-"}</div>
+      <div class="box"><h4>Alcohol</h4>${d.alcohol || "-"}</div>
+    `;
+  });
+});
+
+
+// ================= COMPARE =================
+function goCompare() {
+  localStorage.setItem("globalCompare", profileId);
+  window.location = "global-compare.html";
+}
+</script>
+
+</body>
+</html>

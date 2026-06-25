@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compatibility Compare - Roomiva Global</title>
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <script src="firebase-global.js"></script>
+    <script src="app-global.js"></script>
+
+    <style>
+        /* Base Roomiva Global Theme */
+        :root {
+            --bg-base: #F0F4F8;
+            --text-dark-blue: #1E293B;
+            --text-darkest: #0F172A;
+            --accent-blue: #2563EB;
+            --accent-dark: #1E3A8A;
+            --accent-light: #60A5FA;
+            --glass-bg: rgba(255, 255, 255, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.4);
+            --match-green: #D1FAE5;
+            --match-green-text: #065F46;
+            --partial-yellow: #FEF3C7;
+            --partial-yellow-text: #92400E;
+            --diff-red: #FEE2E2;
+            --diff-red-text: #991B1B;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-base); 
+            background-image: 
+                radial-gradient(circle at 15% 30%, rgba(96, 165, 250, 0.3) 0%, transparent 45%),
+                radial-gradient(circle at 85% 70%, rgba(30, 64, 175, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(240, 244, 248, 0.5) 0%, transparent 100%);
+            background-attachment: fixed;
+            color: var(--text-dark-blue);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            padding: 1rem 2rem;
+            background: rgba(240, 244, 248, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--glass-border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 15px rgba(30, 58, 138, 0.05);
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            color: var(--accent-blue);
+            cursor: pointer;
+            margin-right: 1rem;
+            transition: 0.2s;
+        }
+        
+        .back-btn:hover {
+            color: var(--accent-dark);
+            transform: translateX(-3px);
+        }
+
+        .top-bar h1 {
+            font-size: 1.2rem;
+            margin: 0;
+            font-weight: 600;
+            color: var(--text-darkest);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 32px rgba(30, 58, 138, 0.05);
+            overflow-x: auto;
+        }
+
+        h2 {
+            font-size: 1.1rem;
+            margin-top: 0;
+            margin-bottom: 1rem;
+            text-align: center;
+            color: var(--accent-dark);
+        }
+
+        .chip-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+
+        .chip {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid var(--accent-light);
+            color: var(--text-dark-blue);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .chip:hover {
+            border-color: var(--accent-blue);
+            background: #ffffff;
+        }
+
+        .chip.selected {
+            background: var(--accent-blue);
+            color: white;
+            border-color: var(--accent-blue);
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
+        }
+
+        .selection-count {
+            text-align: center;
+            font-size: 0.85rem;
+            margin-top: 0.75rem;
+            color: #475569;
+            font-weight: 500;
+        }
+
+        .profiles-wrapper {
+            display: flex;
+            gap: 2rem;
+            align-items: start;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .profile-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 1.5rem 1rem;
+            background: rgba(255,255,255,0.5);
+            border-radius: 15px;
+            border: 1px dashed transparent;
+            min-width: 200px;
+        }
+
+        .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--accent-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            margin-bottom: 1rem;
+            object-fit: cover;
+            border: 3px solid white;
+            box-shadow: 0 4px 10px rgba(30, 58, 138, 0.1);
+        }
+
+        .profile-name {
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 0.25rem;
+            color: var(--text-darkest);
+        }
+
+        .profile-sub {
+            font-size: 0.85rem;
+            color: #475569;
+        }
+
+        .compare-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            min-width: 600px;
+        }
+
+        .compare-table th, .compare-table td {
+            padding: 0.85rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(59, 130, 246, 0.1);
+            font-size: 0.9rem;
+        }
+
+        .compare-table th {
+            font-weight: 600;
+            color: var(--accent-dark);
+            background: rgba(255,255,255,0.6);
+        }
+
+        .compare-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .trait-label {
+            text-align: left !important;
+            font-weight: 600;
+            color: var(--text-darkest);
+            background: rgba(255,255,255,0.3);
+        }
+
+        .status-badge {
+            padding: 0.35rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .match-full { background: var(--match-green); color: var(--match-green-text); }
+        .match-partial { background: var(--partial-yellow); color: var(--partial-yellow-text); }
+        .match-diff { background: var(--diff-red); color: var(--diff-red-text); }
+
+        .scores-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            justify-content: center;
+        }
+
+        .score-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            flex: 1;
+            min-width: 250px;
+            padding: 1.5rem;
+            background: rgba(255,255,255,0.5);
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.6);
+        }
+
+        .score-ring {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            position: relative;
+            transition: background 0.5s ease;
+            box-shadow: 0 4px 15px rgba(30, 58, 138, 0.05);
+        }
+
+        .score-ring::before {
+            content: "";
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: #ffffff;
+            border-radius: 50%;
+        }
+
+        .score-value {
+            position: relative;
+            z-index: 1;
+        }
+
+        .verdict-text {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            max-width: 300px;
+            margin-top: 1rem;
+            color: var(--text-dark-blue);
+            font-weight: 500;
+        }
+
+        .quote-section {
+            text-align: center;
+            font-style: italic;
+            color: #475569;
+            padding: 2rem 0;
+            font-size: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-bar">
+        <button class="back-btn" onclick="window.history.back()">←</button>
+        <h1>Global Compatibility</h1>
+    </header>
+
+    <main class="container">
+        
+        <div class="glass-card">
+            <h2>Select Priorities for Cross-Border Scoring</h2>
+            <div class="chip-container" id="chip-container"></div>
+            <div class="selection-count" id="selection-count">0 selected</div>
+        </div>
+
+        <div class="glass-card">
+            <div class="profiles-wrapper" id="profiles-container">
+                </div>
+        </div>
+
+        <div class="glass-card" id="table-container">
+            <h2>Detailed Global Comparison</h2>
+            <table class="compare-table">
+                <thead id="compare-thead"></thead>
+                <tbody id="compare-tbody"></tbody>
+            </table>
+        </div>
+
+        <div class="glass-card" id="scores-master-container" style="display: none;">
+            <h2>Compatibility Scores</h2>
+            <div class="scores-wrapper" id="scores-wrapper"></div>
+        </div>
+
+        <div class="quote-section">
+            "A successful global relocation isn't just about finding an apartment; it's about finding the right people to share it with."
+        </div>
+
+    </main>
+
+    <script>
+        // --- 1-on-1 DATA SETUP ---
+        // We strictly define an array of exactly TWO people: Me and Them.
+        let profiles = [
+            {
+                id: 'me',
+                name: "User",
+                destination: "Loading...",
+                photoURL: "", 
+                hometown: "-",
+                language: "-",
+                accommodation: "-",
+                cleanliness: "-",
+                sleep: "-",
+                noise: "-",
+                budget: "-"
+            },
+            {
+                id: 'them',
+                name: "Loading...",
+                destination: "-",
+                photoURL: "",
+                hometown: "-",
+                language: "-",
+                accommodation: "-",
+                cleanliness: "-",
+                sleep: "-",
+                noise: "-",
+                budget: "-"
+            }
+        ];
+
+        const factors = [
+            { key: 'hometown', label: 'Home Country' },
+            { key: 'language', label: 'Primary Language' },
+            { key: 'accommodation', label: 'Housing Type' },
+            { key: 'cleanliness', label: 'Cleanliness' },
+            { key: 'sleep', label: 'Sleep Schedule' },
+            { key: 'noise', label: 'Noise Tolerance' },
+            { key: 'budget', label: 'Target Budget' }
+        ];
+
+        let selectedPriorities = [];
+        const compareUserId = localStorage.getItem("globalCompare"); // The single ID passed from Listings
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProfiles();
+            renderChips();
+            renderTable(); 
+
+            if (typeof auth !== 'undefined') {
+                auth.onAuthStateChanged(user => {
+                    if (user) {
+                        // 1. Fetch Current User Data
+                        db.collection("users").doc(user.uid).get().then(doc => {
+                            if (doc.exists) {
+                                const d = doc.data();
+                                profiles[0].name = d.name || d.fullName || d.username || "My Profile";
+                                profiles[0].destination = d.destinationCity || d.destCity || d.destCountry || d.college || "-";
+                                profiles[0].hometown = d.homeCountry || d.currentCountry || d.hometown || "-";
+                                profiles[0].language = d.primaryLanguage || d.languages || d.motherTongue || "-";
+                                profiles[0].accommodation = d.accommodation || "-";
+                                profiles[0].cleanliness = d.cleanliness || "-";
+                                profiles[0].sleep = d.sleep || "-";
+                                profiles[0].noise = d.noise || "-";
+                                profiles[0].budget = d.budget || "-";
+
+                                renderProfiles();
+                                renderTable();
+                                if (selectedPriorities.length > 0) calculateScores();
+                            }
+                        });
+                    }
+                });
+            }
+
+            // 2. Fetch The Target User's Data
+            if (compareUserId) {
+                db.collection("users").doc(compareUserId).get().then(doc => {
+                    if (doc.exists) {
+                        const d = doc.data();
+                        profiles[1] = {
+                            id: compareUserId,
+                            name: d.name || d.fullName || d.username || "Unknown",
+                            destination: d.destinationCity || d.destCity || d.destCountry || "-",
+                            photoURL: d.profileImage || d.photoURL || "",
+                            hometown: d.homeCountry || d.currentCountry || "-",
+                            language: d.primaryLanguage || d.languages || "-",
+                            accommodation: d.accommodation || "-",
+                            cleanliness: d.cleanliness || "-",
+                            sleep: d.sleep || "-",
+                            noise: d.noise || "-",
+                            budget: d.budget || "-"
+                        };
+
+                        renderProfiles();
+                        renderTable();
+                        if (selectedPriorities.length > 0) calculateScores();
+                    } else {
+                        profiles[1].name = "User Not Found";
+                        renderProfiles();
+                    }
+                }).catch(err => {
+                    console.error("Error fetching user to compare:", err);
+                });
+            } else {
+                profiles[1].name = "No Profile Selected";
+                renderProfiles();
+            }
+        });
+
+        // --- RENDER FUNCTIONS ---
+        function getAvatar(name, photoURL) {
+            if (photoURL && photoURL.trim() !== "") {
+                return `<img src="${photoURL}" alt="${name}" class="avatar">`;
+            }
+            return `<div class="avatar">${name.charAt(0).toUpperCase()}</div>`;
+        }
+
+        function renderProfiles() {
+            const container = document.getElementById('profiles-container');
+            container.innerHTML = '';
+
+            // Only loop exactly 2 times (Me and Them)
+            profiles.forEach((profile, index) => {
+                const title = index === 0 ? "My Profile" : `Roommate Profile`;
+                container.innerHTML += `
+                    <div class="profile-panel">
+                        ${getAvatar(profile.name, profile.photoURL)}
+                        <div class="profile-name">${title}</div>
+                        <div class="profile-sub">${profile.name} • ${profile.destination}</div>
+                    </div>
+                `;
+            });
+        }
+
+        function renderChips() {
+            const container = document.getElementById('chip-container');
+            container.innerHTML = '';
+            
+            factors.forEach(factor => {
+                const chip = document.createElement('div');
+                chip.className = 'chip';
+                chip.textContent = factor.label;
+                chip.onclick = () => togglePriority(factor.key, chip);
+                container.appendChild(chip);
+            });
+        }
+
+        // --- LOGIC ---
+        function togglePriority(key, chipElement) {
+            const index = selectedPriorities.indexOf(key);
+            
+            if (index > -1) {
+                selectedPriorities.splice(index, 1);
+                chipElement.classList.remove('selected');
+            } else {
+                selectedPriorities.push(key);
+                chipElement.classList.add('selected');
+            }
+
+            document.getElementById('selection-count').textContent = `${selectedPriorities.length} selected for scoring`;
+
+            if (selectedPriorities.length > 0) {
+                document.getElementById('scores-master-container').style.display = 'block';
+                calculateScores();
+            } else {
+                document.getElementById('scores-master-container').style.display = 'none';
+            }
+        }
+
+        function evaluateMatch(key, val1, val2) {
+            const v1 = val1.toString().toLowerCase().trim();
+            const v2 = val2.toString().toLowerCase().trim();
+
+            if (v1 === "-" || v2 === "-" || v1 === "" || v2 === "") return { status: '-', class: '', points: 0 };
+            if (v1 === v2) return { status: 'Match', class: 'match-full', points: 20 };
+
+            if (key === 'budget') {
+                if (Math.abs(parseInt(v1) - parseInt(v2)) <= 250) return { status: 'Partial', class: 'match-partial', points: 10 };
+            }
+
+            if (key === 'cleanliness' || key === 'noise' || key === 'sleep') {
+                 return { status: 'Partial', class: 'match-partial', points: 10 }; 
+            }
+
+            return { status: 'Diff', class: 'match-diff', points: 0 };
+        }
+
+        function renderTable() {
+            const thead = document.getElementById('compare-thead');
+            const tbody = document.getElementById('compare-tbody');
+            
+            // Build strictly 1-on-1 Headers
+            thead.innerHTML = `
+                <tr>
+                    <th style="text-align: left;">Factor</th>
+                    <th>You (${profiles[0].name})</th>
+                    <th>${profiles[1].name}</th>
+                    <th>Status</th>
+                </tr>
+            `;
+
+            tbody.innerHTML = '';
+            factors.forEach(factor => {
+                const myVal = profiles[0][factor.key] || "-";
+                const theirVal = profiles[1][factor.key] || "-";
+
+                // Hide row completely if BOTH users have no data for this field
+                if ((myVal === "-" || myVal === "") && (theirVal === "-" || theirVal === "")) {
+                    return; 
+                }
+
+                const matchResult = evaluateMatch(factor.key, myVal, theirVal);
+                
+                let displayMyVal = myVal;
+                let displayTheirVal = theirVal;
+
+                if (factor.key === 'budget') {
+                    if (!isNaN(myVal) && myVal !== "-") displayMyVal = `$${myVal}`;
+                    if (!isNaN(theirVal) && theirVal !== "-") displayTheirVal = `$${theirVal}`;
+                }
+
+                let badgeHTML = matchResult.status !== '-' 
+                    ? `<span class="status-badge ${matchResult.class}">${matchResult.status}</span>` 
+                    : `-`;
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="trait-label">${factor.label}</td>
+                        <td>${displayMyVal}</td>
+                        <td>${displayTheirVal}</td>
+                        <td>${badgeHTML}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function calculateScores() {
+            const wrapper = document.getElementById('scores-wrapper');
+            wrapper.innerHTML = '';
+            
+            const maxPossible = selectedPriorities.length * 20;
+            let totalPoints = 0;
+            
+            selectedPriorities.forEach(key => {
+                const matchResult = evaluateMatch(key, profiles[0][key], profiles[1][key]);
+                totalPoints += matchResult.points;
+            });
+
+            const percentage = Math.round((totalPoints / maxPossible) * 100) || 0;
+            
+            let ringColor = '';
+            let verdict = '';
+
+            if (percentage >= 85) {
+                ringColor = '#2563EB'; 
+                verdict = "Strong international fit. Your selected priorities align very well.";
+            } else if (percentage >= 70) {
+                ringColor = '#60A5FA'; 
+                verdict = "Good potential. A few cultural or lifestyle habits should be discussed.";
+            } else if (percentage >= 50) {
+                ringColor = '#F59E0B'; 
+                verdict = "Moderate match based on your priorities. Communication is key across borders.";
+            } else {
+                ringColor = '#EF4444'; 
+                verdict = "Low match on the factors you consider most important for your relocation.";
+            }
+
+            wrapper.innerHTML = `
+                <div class="score-section">
+                    <h3 style="margin-top:0; font-size: 1.1rem; color: #1E3A8A;">Compatibility</h3>
+                    <div class="score-ring" style="background: conic-gradient(${ringColor} ${percentage}%, #E2E8F0 0%); color: ${ringColor};">
+                        <span class="score-value">${percentage}%</span>
+                    </div>
+                    <p class="verdict-text">${verdict}</p>
+                </div>    
+            `;
+        }
+    </script>
+</body>
+</html>

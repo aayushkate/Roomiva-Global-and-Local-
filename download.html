@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Download - Roomiva</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+:root {
+    --local-dark: #1E3829;   /* Dark Green */
+    --local-light: #558B6E;  /* Light Green */
+    --global-dark: #1E3A8A;  /* Dark Blue */
+    --global-light: #3B82F6; /* Light Blue */
+    --light: #F5F5DC;
+    --text: #2b2b2b;
+}
+
+body {
+    background: var(--light);
+    background-image:
+        radial-gradient(circle at 20% 30%, rgba(85, 139, 110, 0.15), transparent 40%),
+        radial-gradient(circle at 80% 20%, rgba(59, 130, 246, 0.15), transparent 40%);
+    background-attachment: fixed;
+    color: var(--text); 
+    overflow-x: hidden;
+}
+
+/* Header & Navigation */
+header {
+    position: fixed;
+    width: 100%;
+    top: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 60px;
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    z-index: 1000;
+}
+
+.logo {
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.logo .local-dark { color: var(--local-dark); }
+.logo .local-light { color: var(--local-light); }
+.logo .global-dark { color: var(--global-dark); }
+.logo .global-light { color: var(--global-light); }
+.logo .pipe {
+    color: #333;
+    margin: 0 5px;
+    font-weight: 400;
+}
+
+nav a {
+    position: relative;
+    margin-left: 25px;
+    text-decoration: none;
+    color: var(--text);
+    font-weight: 500;
+    padding-bottom: 5px;
+}
+
+/* Smooth Animated Hover Underline */
+nav a::after {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 3px;
+    bottom: 0;
+    left: 0;
+    background: linear-gradient(90deg, var(--local-light), var(--global-light));
+    transition: width 0.3s ease-in-out;
+    border-radius: 2px;
+}
+
+nav a:hover::after {
+    width: 100%;
+}
+
+
+/* Main Container */
+.container {
+    padding: 140px 20px 60px;
+    max-width: 1000px;
+    margin: auto;
+    text-align: center;
+}
+
+.container h1 {
+    font-size: 46px;
+    margin-bottom: 20px;
+    background: linear-gradient(90deg, var(--local-light), var(--global-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 700;
+}
+
+.container p.subtitle {
+    opacity: 0.9;
+    margin-bottom: 20px;
+    font-size: 16px;
+    line-height: 1.7;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.quote {
+    font-size: 14px;
+    color: var(--local-light);
+    font-style: italic;
+    margin-bottom: 40px;
+}
+
+/* Download Cards */
+.cards {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 25px;
+    margin-top: 30px;
+}
+
+.card {
+    width: 280px;
+    padding: 35px 25px;
+    border-radius: 20px;
+    background: white;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+    transition: 0.4s;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+}
+
+.card h3 {
+    color: var(--local-dark);
+    margin-bottom: 12px;
+    font-size: 20px;
+}
+
+.card p {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 25px;
+}
+
+/* Buttons */
+.btn {
+    padding: 14px 30px;
+    border-radius: 30px;
+    font-weight: 600;
+    font-size: 14px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    background: linear-gradient(135deg, var(--local-light), var(--global-dark));
+    color: white;
+    transition: 0.3s ease;
+}
+
+.btn:hover {
+    transform: scale(1.05);
+}
+
+/* Steps */
+.steps {
+    margin-top: 70px;
+    text-align: left;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+}
+
+.step-box {
+    background: white;
+    border-radius: 18px;
+    padding: 30px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+}
+
+.step-box h3 {
+    color: var(--global-light);
+    margin-bottom: 15px;
+    font-size: 18px;
+}
+
+.step-box p {
+    margin-bottom: 10px;
+    font-size: 14px;
+    color: #555;
+    font-weight: 400;
+}
+
+/* Footer */
+footer {
+    text-align: center;
+    padding: 25px;
+    background: var(--local-dark);
+    color: white;
+    margin-top: 60px;
+    font-size: 14px;
+}
+
+/* Responsive */
+@media(max-width: 768px) {
+    header {
+        padding: 15px 20px;
+        flex-direction: column;
+        gap: 15px;
+    }
+    .steps {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        <span class="local-dark">Roomiva</span><span class="local-light">Local</span> <span class="pipe">|</span>
+        <span class="global-dark">Roomiva</span><span class="global-light">Global</span>
+    </div>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="download.html">Download</a>
+    </nav>
+</header>
+
+<div class="container">
+
+    <h1>Download Roomiva</h1>
+    <p class="subtitle">Access Roomiva across all major platforms. Choose your preferred device below to start connecting.</p>
+    <p class="quote">"The website works best when accessed on your personal computer or through the APK on mobile or desktop."</p>
+
+    <div class="cards">
+
+        <div class="card">
+            <div>
+                <h3>Android</h3>
+                <p>Install the APK and run the app directly on your Android device.</p>
+            </div>
+            <a href="https://drive.google.com/file/d/18oVQEdvaO5PpwrP9ke6ll-Ktv6b3IEUg/view" class="btn">Download APK</a>
+        </div>
+
+        <div class="card">
+            <div>
+                <h3>iOS</h3>
+                <p>Open via Safari or install when the official iOS build becomes available.</p>
+            </div>
+            <a href="https://drive.google.com/file/d/18oVQEdvaO5PpwrP9ke6ll-Ktv6b3IEUg/view" class="btn">Open Web Version</a>
+        </div>
+
+        <div class="card">
+            <div>
+                <h3>Windows / Mac</h3>
+                <p>Run using your browser or download the packaged desktop version.</p>
+            </div>
+            <a href="https://drive.google.com/file/d/18oVQEdvaO5PpwrP9ke6ll-Ktv6b3IEUg/view" class="btn">Open on PC</a>
+        </div>
+
+    </div>
+
+    <div class="steps">
+
+        <div class="step-box">
+            <h3>Run on Android</h3>
+            <p>1. Download the APK file from the link above.</p>
+            <p>2. Go to your settings and enable "Install from Unknown Sources".</p>
+            <p>3. Tap the downloaded file to install the APK.</p>
+            <p>4. Open the Roomiva app and log in.</p>
+        </div>
+
+        <div class="step-box">
+            <h3>Run on Windows / Mac</h3>
+            <p>1. Click the "Open on PC" link above.</p>
+            <p>2. Open the platform in Chrome, Safari, or Edge browser.</p>
+            <p>3. Ensure you have a stable internet connection.</p>
+            <p>4. Sign in and use Roomiva normally.</p>
+        </div>
+
+    </div>
+</div>
+
+<footer>
+    © 2026 Roomiva Local & Roomiva Global
+</footer>
+
+</body>
+</html>

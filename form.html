@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>EduMate - Questionnaire</title>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+
+<script src="firebase.js"></script>
+<script src="app.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+/* BACKGROUND */
+body {
+    background-color: #F4F1EA; 
+    background-image: 
+        radial-gradient(circle at 15% 30%, rgba(143, 188, 143, 0.35) 0%, transparent 45%),
+        radial-gradient(circle at 85% 70%, rgba(157, 190, 198, 0.4) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(244, 241, 234, 0.5) 0%, transparent 100%);
+    background-attachment: fixed;
+    padding: 60px 20px;
+    color: #2A4032;
+    min-height: 100vh;
+}
+
+/* CONTAINER (Glassy) */
+.container {
+    max-width: 820px;
+    margin: auto;
+    background: rgba(255, 255, 255, 0.4);
+    padding: 50px;
+    border-radius: 24px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow: 0 10px 40px rgba(42, 64, 50, 0.1);
+}
+
+/* HEADINGS */
+h1 {
+    text-align: center;
+    margin-bottom: 40px;
+    color: #1E3829;
+    font-size: 32px;
+}
+
+.section {
+    margin-bottom: 30px;
+    background: rgba(255, 255, 255, 0.25);
+    padding: 25px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.section h2 {
+    margin-bottom: 15px;
+    color: #355C47;
+    font-size: 20px;
+    border-bottom: 2px solid rgba(85, 139, 110, 0.2);
+    padding-bottom: 8px;
+}
+
+/* INPUTS */
+input, select {
+    width: 100%;
+    padding: 14px;
+    margin: 8px 0;
+    border-radius: 10px;
+    border: 1px solid rgba(85, 139, 110, 0.3);
+    background: rgba(255, 255, 255, 0.65);
+    color: #1E3829;
+    font-size: 15px;
+    outline: none;
+    transition: 0.3s;
+}
+
+input::placeholder {
+    color: #558B6E;
+    opacity: 0.8;
+}
+
+input:focus, select:focus {
+    border-color: #558B6E;
+    box-shadow: 0 0 12px rgba(85, 139, 110, 0.25);
+    background: rgba(255, 255, 255, 0.9);
+}
+
+/* BUTTON */
+button {
+    width: 100%;
+    margin-top: 10px;
+    padding: 16px;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(135deg, #558B6E, #2A4032);
+    color: #F4F1EA;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.4s;
+    box-shadow: 0 8px 20px rgba(42, 64, 50, 0.25);
+}
+
+button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 25px rgba(42, 64, 50, 0.35);
+    background: linear-gradient(135deg, #619D7D, #1E3829);
+}
+
+/* NOTE */
+.note {
+    font-size: 13px;
+    color: #4A7A60;
+    margin-top: 15px;
+    text-align: center;
+    font-weight: 500;
+}
+
+/* MOBILE */
+@media(max-width:768px) {
+    body {
+        padding: 20px;
+    }
+    .container {
+        padding: 25px;
+    }
+    .section {
+        padding: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h1>Roommate Compatibility Questionnaire</h1>
+
+<div class="section">
+<h2>Basic Information</h2>
+<input id="name" type="text" placeholder="Full Name (Recommended)">
+<input id="college" type="text" placeholder="College Name / Working Status">
+<input id="course" type="text" placeholder="Course Name">
+<input id="hometown" type="text" placeholder="Hometown * (Required)" required>
+<input id="motherTongue" type="text" placeholder="Mother Tongue * (Required)" required>
+</div>
+
+<div class="section">
+<h2>Accommodation Preferences</h2>
+
+<select id="accommodation" required>
+<option value="">Type of Accommodation Wanted *</option>
+<option>Hostel</option>
+<option>Hotel</option>
+<option>Apartment</option>
+<option>Rental</option>
+<option>Paying Guest (PG)</option>
+</select>
+
+<select id="searchRoommate">
+<option>Currently living in Flat/PG and searching roommate?</option>
+<option>Yes</option>
+<option>No</option>
+</select>
+
+<input id="roommates" type="number" placeholder="Current Number of Roommates">
+<input id="budget" type="number" placeholder="Expected Rent Share / Budget">
+</div>
+
+<div class="section">
+<h2>Personality & Behaviour</h2>
+
+<select id="personality" required>
+<option value="">Personality Type * (Required)</option>
+<option>Studious</option>
+<option>Friendly</option>
+<option>Calm</option>
+<option>Social</option>
+<option>Jolly</option>
+</select>
+
+<select id="cleanliness">
+<option>Cleanliness Preference</option>
+<option>Very Clean</option>
+<option>Moderate</option>
+<option>Messy but Manageable</option>
+</select>
+
+<select id="sleep">
+<option>Sleeping Schedule</option>
+<option>Early Sleeper</option>
+<option>Night Owl</option>
+</select>
+
+<select id="noise">
+<option>Noise Tolerance Level</option>
+<option>Low</option>
+<option>Medium</option>
+<option>High</option>
+</select>
+</div>
+
+<div class="section">
+<h2>Contact Information</h2>
+<input id="phone" type="tel" placeholder="Phone Number * (Required)" required>
+</div>
+
+<button onclick="saveForm()">Submit & View Matches</button>
+<div class="note">* Fields marked are compulsory for compatibility matching.</div>
+
+</div>
+
+</body>
+</html>

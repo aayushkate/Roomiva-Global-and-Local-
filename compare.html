@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compatibility Compare - Edumate</title>
+    
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <script src="firebase.js"></script>
+    <script src="app.js"></script>
+
+    <style>
+        /* Base Edumate Theme */
+        :root {
+            --bg-cream: #f6f8f6;
+            --text-dark-green: #1c3b2b;
+            --accent-green: #4b7f52;
+            --accent-light: #a3c9a8;
+            --glass-bg: rgba(255, 255, 255, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.4);
+            --match-green: #d1e7dd;
+            --partial-yellow: #fff3cd;
+            --diff-red: #f8d7da;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, var(--bg-cream) 0%, #eef2ed 100%);
+            color: var(--text-dark-green);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            padding: 1rem 2rem;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--glass-border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            color: var(--accent-green);
+            cursor: pointer;
+            margin-right: 1rem;
+        }
+
+        .top-bar h1 {
+            font-size: 1.2rem;
+            margin: 0;
+            font-weight: 600;
+        }
+
+        /* Container & Glass Cards */
+        .container {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+            overflow-x: auto;
+        }
+
+        h2 {
+            font-size: 1.1rem;
+            margin-top: 0;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        /* Section 1: Preference Chips */
+        .chip-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+
+        .chip {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            background: white;
+            border: 1px solid var(--accent-light);
+            color: var(--text-dark-green);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+        }
+
+        .chip:hover {
+            border-color: var(--accent-green);
+        }
+
+        .chip.selected {
+            background: var(--accent-green);
+            color: white;
+            border-color: var(--accent-green);
+        }
+
+        .selection-count {
+            text-align: center;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            color: #666;
+        }
+
+        /* Section 2: Profiles */
+        .profiles-wrapper {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        .profile-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 1rem;
+            background: rgba(255,255,255,0.4);
+            border-radius: 15px;
+            border: 1px dashed transparent;
+        }
+
+        .profile-panel.add-new {
+            border: 2px dashed var(--accent-light);
+            cursor: pointer;
+            transition: background 0.2s;
+            justify-content: center;
+            height: 100%;
+            min-height: 160px;
+        }
+
+        .profile-panel.add-new:hover {
+            background: rgba(255,255,255,0.8);
+        }
+
+        .add-icon {
+            font-size: 2.5rem;
+            color: var(--accent-light);
+            margin-bottom: 0.5rem;
+        }
+
+        .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--accent-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            margin-bottom: 1rem;
+            object-fit: cover;
+            border: 3px solid white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .profile-name {
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .profile-sub {
+            font-size: 0.85rem;
+            color: #555;
+        }
+
+        /* Section 3: Comparison Table */
+        .compare-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            min-width: 600px;
+        }
+
+        .compare-table th, .compare-table td {
+            padding: 0.75rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            font-size: 0.9rem;
+        }
+
+        .compare-table th {
+            font-weight: 600;
+            color: #555;
+            background: rgba(255,255,255,0.5);
+        }
+
+        .compare-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .trait-label {
+            text-align: left !important;
+            font-weight: 500;
+            text-transform: capitalize;
+            background: rgba(255,255,255,0.2);
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .match-full { background: var(--match-green); color: #0f5132; }
+        .match-partial { background: var(--partial-yellow); color: #664d03; }
+        .match-diff { background: var(--diff-red); color: #842029; }
+
+        /* Section 4: Score Rings */
+        .scores-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            justify-content: center;
+        }
+
+        .score-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            flex: 1;
+            min-width: 250px;
+            padding: 1rem;
+            background: rgba(255,255,255,0.4);
+            border-radius: 15px;
+        }
+
+        .score-ring {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--accent-green);
+            background: conic-gradient(var(--accent-green) 0%, #e0e0e0 0%);
+            margin-bottom: 1rem;
+            position: relative;
+            transition: background 0.5s ease;
+        }
+
+        .score-ring::before {
+            content: "";
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: white;
+            border-radius: 50%;
+        }
+
+        .score-value {
+            position: relative;
+            z-index: 1;
+        }
+
+        .verdict-text {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            max-width: 300px;
+            margin-top: 1rem;
+        }
+
+        /* Section 5: Quote */
+        .quote-section {
+            text-align: center;
+            font-style: italic;
+            color: #666;
+            padding: 2rem 0;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-bar">
+        
+        <button class="back-btn" onclick="window.history.back()">←</button>
+        <h1>Compatibility Compare</h1>
+    </header>
+    <div style="text-align:center;">
+    <button onclick="clearCompare()" 
+        style="margin:10px; padding:10px 15px; border:none; border-radius:10px; background:#f8d7da; cursor:pointer;">
+        Clear All Compare
+    </button>
+</div>
+
+    <main class="container">
+        
+        <div class="glass-card">
+            <h2>Select Important Priorities for Scoring</h2>
+            <div class="chip-container" id="chip-container"></div>
+            <div class="selection-count" id="selection-count">0 selected</div>
+        </div>
+
+        <div class="glass-card profiles-wrapper" id="profiles-container">
+            </div>
+
+        <div class="glass-card" id="table-container">
+            <h2>Detailed Comparison</h2>
+            <table class="compare-table">
+                <thead id="compare-thead">
+                    </thead>
+                <tbody id="compare-tbody">
+                    </tbody>
+            </table>
+        </div>
+
+        <div class="glass-card" id="scores-master-container" style="display: none;">
+            <h2>Compatibility Scores</h2>
+            <div class="scores-wrapper" id="scores-wrapper">
+                </div>
+        </div>
+
+        <div class="quote-section">
+            "A good roommate is not just someone who shares a room, but someone who shares respect."
+        </div>
+
+    </main>
+
+    <script>
+    // --- DATA SETUP ---
+    let profiles = [
+        {
+            id: 'me',
+            name: "Loading...",
+            college: "Loading...",
+            photoURL: "", 
+            hometown: "-",
+            language: "-",
+            accommodation: "-",
+            cleanliness: "-",
+            sleep: "-",
+            noise: "-",
+            budget: "-"
+        }
+    ];
+
+    const compareList = JSON.parse(localStorage.getItem("compareList")) || [];// ⭐ IMPORTANT FIX
+
+    const factors = [
+        { key: 'hometown', label: 'Hometown' },
+        { key: 'language', label: 'Mother Tongue' },
+        { key: 'accommodation', label: 'Accommodation' },
+        { key: 'cleanliness', label: 'Cleanliness' },
+        { key: 'sleep', label: 'Sleep Schedule' },
+        { key: 'noise', label: 'Noise Tolerance' },
+        { key: 'budget', label: 'Budget' }
+    ];
+
+    let selectedPriorities = [];
+
+    document.addEventListener('DOMContentLoaded', () => {
+        renderProfiles();
+        renderChips();
+        renderTable();
+
+        if (typeof auth !== 'undefined') {
+            auth.onAuthStateChanged(user => {
+                if (user) {
+
+                    // --- CURRENT USER ---
+                    db.collection("users").doc(user.uid).get().then(doc => {
+                        if (doc.exists) {
+                            const d = doc.data();
+
+                            profiles[0] = {
+                                id: user.uid,
+                                name: d.name || "My Profile",
+                                college: d.college || "PCCOE",
+                                photoURL: d.profileImage || d.photoURL || "",
+                                hometown: d.hometown || "-",
+                                language: d.motherTongue || "-",
+                                accommodation: d.accommodation || "-",
+                                cleanliness: d.cleanliness || "-",
+                                sleep: d.sleep || "-",
+                                noise: d.noise || "-",
+                                budget: d.budget || "-"
+                            };
+
+                            renderProfiles();
+                            renderTable();
+                        }
+                    });
+
+                    // --- SELECTED USER (FIXED) ---
+                 // --- FETCH MULTIPLE USERS ---
+if (compareList.length > 0) {
+    compareList.forEach((id, index) => {
+        db.collection("users").doc(id).get().then(doc => {
+            if (doc.exists) {
+                const d = doc.data();
+
+                profiles[index + 1] = {
+                    id: id,
+                    name: d.name || "Unknown",
+                    college: d.college || "-",
+                    photoURL: d.profileImage || d.photoURL || "",
+                    hometown: d.hometown || "-",
+                    language: d.motherTongue || "-",
+                    accommodation: d.accommodation || "-",
+                    cleanliness: d.cleanliness || "-",
+                    sleep: d.sleep || "-",
+                    noise: d.noise || "-",
+                    budget: d.budget || "-"
+                };
+
+                renderProfiles();
+                renderTable();
+                if (selectedPriorities.length > 0) calculateScores();
+            }
+        });
+    });
+}
+                }
+            });
+        }
+    });
+
+    // --- SAME FUNCTIONS BELOW (UNCHANGED UI LOGIC) ---
+
+    function getAvatar(name, photoURL) {
+        if (photoURL && photoURL.trim() !== "") {
+            return `<img src="${photoURL}" alt="${name}" class="avatar">`;
+        }
+        return `<div class="avatar">${name.charAt(0).toUpperCase()}</div>`;
+    }
+
+    function renderProfiles() {
+        const container = document.getElementById('profiles-container');
+        container.innerHTML = '';
+
+        profiles.forEach((profile, index) => {
+            const title = index === 0 ? "My Profile" : `Roommate ${index}`;
+            container.innerHTML += `
+    <div class="profile-panel">
+        ${index !== 0 ? `<button onclick="removeProfile(${index})" style="margin-bottom:8px; background:#ffdddd; border:none; padding:5px 10px; border-radius:10px; cursor:pointer;">Remove</button>` : ""}
+        
+        ${getAvatar(profile.name, profile.photoURL)}
+        <div class="profile-name">${title}</div>
+        <div class="profile-sub">${profile.name} • ${profile.college}</div>
+    </div>
+       `; 
+        });
+
+        if (profiles.length < 3) {
+            container.innerHTML += `
+                <div class="profile-panel add-new" onclick="addThirdProfileMock()">
+                    <div class="add-icon">+</div>
+                    <div class="profile-name" style="color: #666; font-size: 1rem;">Add Profile</div>
+                    <div class="profile-sub">Compare a 3rd roommate</div>
+                </div>
+            `;
+        }
+    }
+
+    // ❌ FIXED: removed fake Aman logic
+  function addThirdProfileMock() {
+    localStorage.setItem("addMode", "true"); // ⭐ IMPORTANT
+    window.location = "listings.html";
+}
+
+    function renderChips() {
+        const container = document.getElementById('chip-container');
+        container.innerHTML = '';
+        
+        factors.forEach(factor => {
+            const chip = document.createElement('div');
+            chip.className = 'chip';
+            chip.textContent = factor.label;
+            chip.onclick = () => togglePriority(factor.key, chip);
+            container.appendChild(chip);
+        });
+    }
+
+    function togglePriority(key, chipElement) {
+        const index = selectedPriorities.indexOf(key);
+        
+        if (index > -1) {
+            selectedPriorities.splice(index, 1);
+            chipElement.classList.remove('selected');
+        } else {
+            selectedPriorities.push(key);
+            chipElement.classList.add('selected');
+        }
+
+        document.getElementById('selection-count').textContent = `${selectedPriorities.length} selected for scoring`;
+
+        if (selectedPriorities.length > 0) {
+            document.getElementById('scores-master-container').style.display = 'block';
+            calculateScores();
+        } else {
+            document.getElementById('scores-master-container').style.display = 'none';
+        }
+    }
+
+    function evaluateMatch(key, val1, val2) {
+        const v1 = val1.toString().toLowerCase().trim();
+        const v2 = val2.toString().toLowerCase().trim();
+
+        if (v1 === v2) return { status: 'Match', class: 'match-full', points: 20 };
+
+        if (key === 'budget') {
+            if (Math.abs(parseInt(v1) - parseInt(v2)) <= 1500) return { status: 'Partial', class: 'match-partial', points: 10 };
+        }
+
+        if (key === 'cleanliness' || key === 'noise' || key === 'sleep') {
+             return { status: 'Partial', class: 'match-partial', points: 10 }; 
+        }
+
+        return { status: 'Diff', class: 'match-diff', points: 0 };
+    }
+
+    function renderTable() {
+        const thead = document.getElementById('compare-thead');
+        const tbody = document.getElementById('compare-tbody');
+        
+        let headerHTML = `<tr><th style="text-align: left;">Factor</th><th>You (${profiles[0].name})</th>`;
+        for (let i = 1; i < profiles.length; i++) {
+            headerHTML += `<th>${profiles[i].name}</th><th>Status</th>`;
+        }
+        headerHTML += `</tr>`;
+        thead.innerHTML = headerHTML;
+
+        tbody.innerHTML = '';
+        factors.forEach(factor => {
+            const myVal = profiles[0][factor.key];
+            let rowHTML = `<tr><td class="trait-label">${factor.label}</td><td>${myVal}</td>`;
+            
+            for (let i = 1; i < profiles.length; i++) {
+                const theirVal = profiles[i][factor.key];
+                const matchResult = evaluateMatch(factor.key, myVal, theirVal);
+                rowHTML += `
+                    <td>${theirVal}</td>
+                    <td><span class="status-badge ${matchResult.class}">${matchResult.status}</span></td>
+                `;
+            }
+            rowHTML += `</tr>`;
+            tbody.innerHTML += rowHTML;
+        });
+    }
+
+    function calculateScores() {
+        const wrapper = document.getElementById('scores-wrapper');
+        wrapper.innerHTML = '';
+        
+        const maxPossible = selectedPriorities.length * 20;
+
+        for (let i = 1; i < profiles.length; i++) {
+            let totalPoints = 0;
+            
+            selectedPriorities.forEach(key => {
+                const matchResult = evaluateMatch(key, profiles[0][key], profiles[i][key]);
+                totalPoints += matchResult.points;
+            });
+
+            const percentage = Math.round((totalPoints / maxPossible) * 100) || 0;
+            
+            let ringColor = '';
+            let verdict = '';
+
+            if (percentage >= 85) {
+                ringColor = '#4b7f52'; 
+                verdict = "Strong roommate fit. Your selected priorities align very well.";
+            } else if (percentage >= 70) {
+                ringColor = '#8fc098'; 
+                verdict = "Good potential. A few selected habits should be discussed.";
+            } else if (percentage >= 50) {
+                ringColor = '#e3b822'; 
+                verdict = "Moderate match based on your priorities. Communication is key.";
+            } else {
+                ringColor = '#d9534f'; 
+                verdict = "Low match on the factors you consider most important.";
+            }
+
+            wrapper.innerHTML += `
+                <div class="score-section">
+                    <h3 style="margin-top:0; font-size: 1.1rem;">You & ${profiles[i].name}</h3>
+                    <div class="score-ring" style="background: conic-gradient(${ringColor} ${percentage}%, #e0e0e0 0%); color: ${ringColor};">
+                        <span class="score-value">${percentage}%</span>
+                    </div>
+                    <p class="verdict-text">${verdict}</p>
+                </div>
+            `;
+        }
+    }
+    function removeProfile(index){
+    let compareList = JSON.parse(localStorage.getItem("compareList")) || [];
+
+    compareList.splice(index - 1, 1);
+
+    localStorage.setItem("compareList", JSON.stringify(compareList));
+
+    location.reload();
+}
+
+function clearCompare(){
+    localStorage.removeItem("compareList");
+    location.reload();
+}
+</script>
+</body>
+</html>
